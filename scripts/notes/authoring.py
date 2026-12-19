@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlparse
 
-VIDEO_MAX_BYTES = 90 * 1024 * 1024
+VIDEO_MAX_BYTES = 25 * 1024 * 1024
 LANGUAGES = ('en', 'zh', 'zh-Hant', 'ja', 'ko', 'es')
 AUDIO_TYPES = {'mp3':'audio/mpeg', 'm4a':'audio/mp4', 'ogg':'audio/ogg', 'wav':'audio/wav'}
 DOWNLOAD_TYPES = {'pdf':'application/pdf', 'zip':'application/zip', 'txt':'text/plain', 'csv':'text/csv', 'json':'application/json'}
@@ -239,7 +239,7 @@ def issues(value, private, strict=True):
                 if file:
                     path = local(file, field + ' → Upload', ('mp4', 'webm'))
                     if path and path.stat().st_size > VIDEO_MAX_BYTES:
-                        problem(field + ' → Upload', 'clips over 90 MiB need a hosted video link.')
+                        problem(field + ' → Upload', 'clips over 25 MiB need a hosted video link.')
                 if url and (urlparse(url).scheme != 'https' or not urlparse(url).netloc or
                             not urlparse(url).path.lower().endswith(('.mp4', '.webm')) or any(ord(c) < 32 for c in url)):
                     problem(field + ' → Hosted link', 'use a direct HTTPS MP4 or WebM URL.')

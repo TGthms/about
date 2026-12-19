@@ -284,7 +284,7 @@ class Media:
             if source.suffix.lower() not in ('.mp4', '.webm'):
                 raise ValueError('Use an MP4 or WebM video.')
             if source.stat().st_size > authoring.VIDEO_MAX_BYTES:
-                raise ValueError('For videos over 90 MiB, use the hosted video URL field.')
+                raise ValueError('For videos over 25 MiB, use the hosted video URL field.')
             digest = hashlib.sha256(source.read_bytes()).hexdigest()[:20]
             name = f'assets/notes/{digest}{source.suffix.lower()}'
             dest = self.output / name; dest.parent.mkdir(parents=True, exist_ok=True)

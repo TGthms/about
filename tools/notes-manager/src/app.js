@@ -707,7 +707,7 @@ window.addEventListener('message',async event=>{
   }
 });
 async function mediaPicker(kind,choose){
-  const error=el('p',{role:'alert'}),input=el('input',{type:'file','aria-label':'Upload a file'}),upload=el('label',{class:'upload-zone',text:'Upload a file · video up to 90 MiB, other files up to 20 MB'},[input]),search=el('input',{type:'search',placeholder:'Find an upload…','aria-label':'Search uploads'}),grid=el('div',{class:'media-grid'});
+  const error=el('p',{role:'alert'}),input=el('input',{type:'file','aria-label':'Upload a file'}),upload=el('label',{class:'upload-zone',text:'Upload a file · video up to 25 MiB, other files up to 20 MB'},[input]),search=el('input',{type:'search',placeholder:'Find an upload…','aria-label':'Search uploads'}),grid=el('div',{class:'media-grid'});
   input.accept={photographs:'.jpg,.jpeg,.png,.webp',videos:'.mp4,.webm',audio:'.mp3,.m4a,.ogg,.wav',downloads:'.pdf,.zip,.txt,.csv,.json'}[kind];
   const select=result=>{if(choose&&kind!=='photographs'){closeModal();choose(result);}else mediaDetails(result,kind,choose);};
   input.onchange=async()=>{if(!input.files[0])return;input.disabled=true;error.textContent=onlineTest?'Uploading to your private test library…':'Uploading to your private local library…';try{const result=await uploadFile(input.files[0],kind);select(result);if(!choose){input.disabled=false;error.textContent='Uploaded privately.';}}catch(e){error.textContent=e.message;input.disabled=false;}};
