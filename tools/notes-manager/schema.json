@@ -78,7 +78,7 @@
                       "label": "Video file",
                       "type": "file",
                       "required": true,
-                      "description": "MP4 or WebM, up to 20 MB. For a larger clip, choose Hosted video link instead.",
+                      "description": "MP4 or WebM, up to 90 MiB. For a larger clip, choose Hosted video link instead.",
                       "options": {
                         "media": "videos"
                       }

@@ -541,7 +541,8 @@ class Workspace:
         return sorted(files, key=lambda f: f['modified'], reverse=True)
 
     def upload(self, kind, filename, raw):
-        if not raw or len(raw) > MAX_UPLOAD: raise Problem('Choose a non-empty file up to 20 MB.')
+        limit = notes.authoring.VIDEO_MAX_BYTES if kind == 'videos' else MAX_UPLOAD
+        if not raw or len(raw) > limit: raise Problem('Choose a non-empty file within the media size limit.')
         allowed = {'photographs': ('images', {'jpg','jpeg','png','webp'}), 'videos': ('videos', {'mp4','webm'}),
                    'audio': ('audio', set(notes.authoring.AUDIO_TYPES)), 'downloads': ('downloads', set(notes.authoring.DOWNLOAD_TYPES))}
         if kind not in allowed: raise Problem('Choose a media library.')
@@ -942,7 +943,8 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == '/favicon.ico': return self.respond(204, b'', 'image/x-icon')
             if url.path.startswith('/media/'):
                 path = self.app.path(url.path, media=True)
-                if not path.is_file() or path.stat().st_size > MAX_UPLOAD: raise Problem('This upload is unavailable.', 404)
+                limit = notes.authoring.VIDEO_MAX_BYTES if path.parent == self.app.content / 'media/videos' else MAX_UPLOAD
+                if not path.is_file() or path.stat().st_size > limit: raise Problem('This upload is unavailable.', 404)
                 kind = mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
                 if path.suffix.lower() not in {'.jpg','.jpeg','.png','.webp','.mp4','.webm','.mp3','.m4a','.ogg','.wav'}:
                     return self.respond(200, path.read_bytes(), kind, extra={'Content-Disposition': 'attachment'})
@@ -968,7 +970,8 @@ class Handler(BaseHTTPRequestHandler):
             url = urlsplit(self.path)
             length = int(self.headers.get('Content-Length', '0'))
             if url.path == '/api/backups/upload': return self.json(self.app.archives.receive(self.rfile, length))
-            limit = MAX_UPLOAD if url.path == '/api/upload' else MAX_JSON
+            upload_kind = parse_qs(url.query).get('kind', [''])[0] if url.path == '/api/upload' else ''
+            limit = notes.authoring.VIDEO_MAX_BYTES if upload_kind == 'videos' else MAX_UPLOAD if url.path == '/api/upload' else MAX_JSON
             if not 0 < length <= limit: raise Problem('The request is empty or too large.', 413)
             raw = self.rfile.read(length)
             if url.path == '/api/upload':
