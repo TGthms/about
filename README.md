@@ -15,7 +15,7 @@ Static personal landing site for [timgong.me](https://timgong.me/) (GitHub Pages
 - Projects: Travel Gallery, Signal Lab, Kit, duskline, and Personal Hub, with USA Travel Guide, Japan Travel Guide, Folio, Nimbus, and Kiln in the archived-project shelf
 - Dual hosts for each project (Cloudflare main / GitHub backup). Every language uses the selected host preference
 - Compact introduction and section navigation with a current-section indicator and measured sticky-header offsets; all home content is readable immediately
-- Four project previews, led by Travel Gallery and Signal Lab; a quieter Personal Hub row opens the site introduction and curated version history
+- Four project previews, led by Travel Gallery and Kit; a quieter Personal Hub row opens the site introduction and curated version history
 - Brief hover/press/dialog animations that respect reduced motion, with small animated interest doodles
 - Birthday balloons on every home-page visit on December 21 (visitor's local date), with reduced-motion support; preview with `?birthday=preview`
 - Seasonal hero greetings for Christmas, Good Friday, Easter, Palm Sunday, U.S. Thanksgiving, and New Year, in all six languages and the visitor's local date
@@ -26,12 +26,12 @@ Static personal landing site for [timgong.me](https://timgong.me/) (GitHub Pages
 - Intentional native iOS tick haptics are preserved
 - Full-height photographic hero with a decode-aware entrance, smooth theme scrims, and a gently contracting header
 - Two erhu actions open separate performance and instrument dialogs, with a link between them. Erhu photo and video preload on proximity or intent; fast-start MP4 retains picture/audio quality and native streaming, with localized buffering percentages
-- Public Sans and the archived USA card’s Fraunces weight are self-hosted with its OFL license; CJK display fonts load only for the selected language, including Korean
+- Public Sans and the archived USA card’s Fraunces weight are self-hosted with its OFL license; CJK display fonts load only for the selected language, with native Korean typography
 - GitHub link card: hover (or keyboard focus) opens a contribution calendar for TGthms (profile and calendar data load on that first interaction)
 - Raster photos load one-by-one after the page is ready, so the browser tab spinner is not held open by below-fold images
-- GitHub, Instagram (WeChat ID when language is Chinese), Duolingo QR with enlarge modal
+- GitHub, Instagram (WeChat ID in Simplified Chinese), Duolingo QR with enlarge modal
 - Erhu interest card with separate responsive, localized instrument and performance dialogs
-- Privacy Policy & Terms of Use with localized content rendered by JavaScript (Privacy last updated 14 October 2026; Terms last updated 26 August 2026)
+- Privacy Policy & Terms of Use with localized content rendered by JavaScript (Privacy revised December 19, 2026 and Terms revised November 8, 2026)
 
 ## Files
 
@@ -250,7 +250,7 @@ an already-open desktop page intentionally keeps its original runtime policy.
 
 ### Asset cache versions
 
-After editing JavaScript or CSS, run `python3 scripts/version-assets.py` to refresh local resource references. GitHub Actions performs this automatically before validation and again in the deployment checkout, so small text edits in the language data can deploy without manually editing hashes. Missing assets and invalid references still fail validation.
+The site groups shared controls and homepage scripts into two generated files, public/js/i18n/site.js and public/js/home.js. Edit the individual source modules listed in BUNDLES. After editing JavaScript or CSS, run `python3 scripts/version-assets.py` to refresh local resource references. GitHub Actions performs this automatically before validation and again in the deployment checkout, so small text edits in the language data can deploy without manually editing hashes. Missing assets and invalid references still fail validation.
 
 To change the site's canonical address, set `CANONICAL_ORIGIN` in
 `scripts/site_urls.py` and run the same command before committing. It updates

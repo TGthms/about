@@ -1,5 +1,5 @@
-import {commentDetails, commentPage, cursor, removeComment} from "../notes-likes/comments.mjs";
-import {publications} from "../notes-likes/publications.mjs";
+import {postComment, commentDetails, commentPage, cursor, removeComment} from "../notes-likes/comments.mjs";
+import {publications, published} from "../notes-likes/publications.mjs";
 
 const path = "/preview/moderation";
 const style = `
@@ -23,7 +23,7 @@ function card(comment, notes) {
     : `Note ${escape(comment.note.slice(0, 10))}`;
   const posted = new Date(comment.posted_at);
   return `<div class="context">${article} · <time datetime="${posted.toISOString()}">${posted.toISOString().slice(0, 16).replace("T", " ")} UTC</time></div>
-    <p><strong><bdi>${escape(comment.name)}</bdi></strong></p><p class="message">${escape(comment.body)}</p>`;
+    <p><strong><bdi>${escape(comment.name)}</bdi></strong>${comment.author ? ' · Author' : ''}</p><p class="message">${escape(comment.body)}</p>`;
 }
 
 export async function moderate(request, db, reply) {
@@ -31,12 +31,22 @@ export async function moderate(request, db, reply) {
   if (!db) return reply("Comment moderation is unavailable.", 503);
   if (request.method === "POST") {
     if (request.headers.get("Origin") !== url.origin || request.headers.get("Sec-Fetch-Site") === "cross-site") {
-      return reply("Use the signed-in moderation page to delete a comment.", 403);
+      return reply("Use the signed-in moderation page for this action.", 403);
     }
     if (!/^application\/x-www-form-urlencoded(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return reply("Invalid form.", 415);
     const form = new URLSearchParams(await request.text());
     const id = form.has("id") ? cursor(form.get("id")) : null;
     if (!id) return reply("Invalid comment.", 400);
+    if (form.has('reply')) {
+      const parent = await commentDetails(db, id);
+      const body = form.get('reply').trim();
+      const token = form.get('token') || '';
+      if (!parent || !body || body.length > 1200 || !/^[a-f0-9-]{36}$/.test(token)) return reply('Invalid reply.', 400);
+      if (!await published(parent.note, 'comments', true)) return reply('Comments are closed.', 409);
+      const saved = await postComment(db, parent.note, {name:'Tim G', body, submission:'owner:' + token});
+      if (!saved) return reply('This reply was removed.', 409);
+      return reply(null, 303, {Location:path + '?posted=1'});
+    }
     await removeComment(db, id);
     return reply(null, 303, {Location: path + "?removed=1"});
   }
@@ -64,9 +74,14 @@ export async function moderate(request, db, reply) {
   const {comments, next} = await commentPage(db, null, before);
   const notes = comments.length ? await list() : {};
   const rows = comments.map(comment =>
-    `<li>${card(comment, notes)}<div class="actions"><a class="button danger" href="${path}?delete=${comment.id}">Delete…</a></div></li>`).join("");
+    `<li>${card(comment, notes)}
+    <details><summary>Reply as Tim G</summary><form method="post" action="${path}">
+    <input type="hidden" name="id" value="${comment.id}"><input type="hidden" name="token" value="${crypto.randomUUID()}">
+    <label>Public reply on this note<br><textarea required maxlength="1200" name="reply" rows="4" style="width:95%"></textarea></label>
+    <button>Publish reply</button></form></details><div class="actions"><a class="button danger" href="${path}?delete=${comment.id}">Delete…</a></div></li>`).join("");
   return page("Notes comments", `
     <p class="context">Private moderation · Newest first</p>
+    ${url.searchParams.get("posted") === "1" ? '<p role="status">Reply published.</p>' : ""}
     ${url.searchParams.get("removed") === "1" ? '<p role="status">Comment deleted.</p>' : ""}
     ${rows ? "<ol>" + rows + "</ol>" : "<p>No comments here yet.</p>"}
     ${next ? `<a class="button" href="${path}?before=${next}">Older comments →</a>` : ""}

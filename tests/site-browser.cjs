@@ -50,7 +50,13 @@ async function main() {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.equal(await page.locator('html').getAttribute('data-lightweight') !== null, width === 210);
       assert.ok(!scripts.some(path => /\/(?:rally|site-history)[-.]/.test(path)));
-      if (width === 210) assert.ok(scripts.length <= 30, 'Watch-sized homepage requests at most 30 scripts');
+      assert.ok(scripts.length <= 11, 'Keep the initial homepage within its script budget');
+      assert.ok(!scripts.some(path => path.includes('/psalm')), 'The reader loads on demand');
+      const psalm = page.locator('[data-psalm-open]');
+      await psalm.click();
+      await expect(page.locator('#psalm-modal')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(psalm).toBeFocused();
 
       await page.locator('#erhu-wiki-open').scrollIntoViewIfNeeded();
       if (width === 210) {

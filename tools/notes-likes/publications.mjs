@@ -23,10 +23,11 @@ export async function publications() {
   return manifest;
 }
 
-export async function published(note) {
+export async function published(note, interaction, writing = false) {
   const list = await publications();
   if (!Object.hasOwn(list, note)) return false;
   const value = list[note];
+  if (value?.[interaction] === false || (interaction === 'comments' && writing && (value?.readOnly || Date.parse(value?.closes) <= Date.now()))) return false;
   // Accept the original likes manifest while the static hosts roll out a release.
   const expiry = value && typeof value === "object" ? value.expires : value;
   return expiry === null || Date.parse(expiry) > Date.now();

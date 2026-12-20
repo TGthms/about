@@ -10,13 +10,6 @@
   var lastFocus = null;
   var isOpen = false;
 
-  function focusable() {
-    return Array.prototype.slice.call(
-      modal.querySelectorAll(
-        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
-      )
-    );
-  }
 
   function open() {
     if (isOpen || (modal.classList && modal.classList.contains("is-closing"))) return;
@@ -60,23 +53,6 @@
   document.addEventListener("keydown", function (event) {
     if (!isOpen) return;
 
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      return;
-    }
-
-    if (event.key !== "Tab") return;
-
-    var nodes = focusable();
-    if (!nodes.length) return;
-
-    if (event.shiftKey && document.activeElement === nodes[0]) {
-      event.preventDefault();
-      nodes[nodes.length - 1].focus();
-    } else if (!event.shiftKey && document.activeElement === nodes[nodes.length - 1]) {
-      event.preventDefault();
-      nodes[0].focus();
-    }
+    handleReadingDialogKey(event, modal, close);
   });
 })();

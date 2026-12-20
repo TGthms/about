@@ -165,6 +165,7 @@ def _synchronize(about, gallery, photos):
     body = re.sub(r'(<span\b[^>]*id="gallery-preview-location")([^>]*)(>)',
                   lambda m: m[1] + re.sub(r'\s+hidden(?:="[^"]*")?', '', m[2]) + ('' if location else ' hidden') + m[3], body, count=1)
     body = re.sub(r'(<img\b[^>]*\bdata-src=")[^"]+("[^>]*>)', lambda m: m[1] + html.escape(src, quote=True) + m[2], body, count=1)
+    body = re.sub(r'(<noscript><img src=")[^"]+', lambda m: m[1] + html.escape(src, quote=True), body, count=1)
     body = re.sub(r'(<img\b[^>]*\bwidth=")\d+', lambda m: m[1] + str(width), body, count=1)
     body = re.sub(r'(<img\b[^>]*\bheight=")\d+', lambda m: m[1] + str(height), body, count=1)
     body = re.sub(r'(<span\b[^>]*id="gallery-preview-location"[^>]*>).*?(</span>)', lambda m: m[1] + html.escape(location) + m[2], body, count=1, flags=re.S)

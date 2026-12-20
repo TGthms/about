@@ -42,7 +42,12 @@
     toggle.setAttribute("aria-label", pack ? pack[paused ? "resume" : "pause"] : (paused ? "Resume photo slideshow" : "Pause photo slideshow"));
     toggle.classList.toggle("is-paused", paused);
   }
+  const caption = frame.querySelector('.gallery-caption');
   function select(photo) {
+    if (caption && caption !== label) {
+      caption.hidden = !photo.caption || photo.caption === photo.location || lightweight;
+      caption.textContent = photo.caption || '';
+    }
     current = photo;
     card.setAttribute("data-gallery-photo", photo.file);
     if (typeof applyProjectUrls === "function") applyProjectUrls(null, card);

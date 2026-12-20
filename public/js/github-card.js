@@ -302,6 +302,8 @@
   function setOpen(next) {
     if (!wrap || !popover) return;
     open = Boolean(next);
+    const toggle = wrap.querySelector && wrap.querySelector('.github-activity');
+    if (toggle) toggle.setAttribute('aria-expanded', String(open));
     wrap.classList.toggle("is-open", open);
     popover.setAttribute("aria-hidden", open ? "false" : "true");
     if (open) {
@@ -375,6 +377,7 @@
       setOpen(false);
     });
     wrap.addEventListener("focusin", function (e) {
+      if (e.target === wrap.querySelector('.github-activity')) return;
       if (canHover) {
         setOpen(true);
         return;
@@ -483,6 +486,14 @@
     data.year = new Date().getFullYear();
 
     buildPopover();
+    const toggle = wrap.querySelector && wrap.querySelector('.github-activity');
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => setOpen(!open));
+      document.addEventListener('pointerdown', event => {
+        if (open && !wrap.contains(event.target)) setOpen(false);
+      });
+    }
     paintDays();
     bind();
 

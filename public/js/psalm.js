@@ -45,7 +45,6 @@
     credits.appendChild(sources);
     body.appendChild(credits);
   }
-  function focusable() { return Array.from(modal.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]')); }
   function close() {
     if (!isOpen) return;
     isOpen = false;
@@ -78,18 +77,7 @@
   modal.querySelectorAll("[data-psalm-close]").forEach(function (el) { el.addEventListener("click", close); });
   document.addEventListener("keydown", function (event) {
     if (!isOpen) return;
-    if (event.key === "Escape") { event.preventDefault(); close(); return; }
-    if (event.key !== "Tab") return;
-    var elements = focusable();
-    var first = elements[0], last = elements[elements.length - 1];
-    if (!elements.includes(document.activeElement)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    } else if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault(); last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault(); first.focus();
-    }
+    handleReadingDialogKey(event, modal, close);
   });
   if (window.MutationObserver) {
     new MutationObserver(function () {

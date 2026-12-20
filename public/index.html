@@ -6,7 +6,7 @@
   <script src="js/runtime.js?v=270f9dc3c7ee"></script>
   <meta name="color-scheme" content="light dark" id="meta-color-scheme" />
   <title>Tim G — Personal Hub</title>
-  <meta name="description" content="Tim G — high school student based in San Francisco Bay Area. Builder, photographer, erhu player, and traveler." />
+  <meta name="description" content="Tim G — San Francisco Bay Area. Builder, photographer, erhu player, and traveler." />
   <meta name="author" content="Tim G" />
   <link rel="alternate" type="application/rss+xml" title="Tim G — Notes" href="https://t-g.pages.dev/feed.xml" />
   <meta name="robots" content="index,follow" />
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://timgong.me/" />
   <meta property="og:title" content="Tim G — Personal Hub" />
-  <meta property="og:description" content="High school student based in San Francisco Bay Area. Builder, photographer, erhu player, and traveler." />
+  <meta property="og:description" content="Based in the San Francisco Bay Area. Builder, photographer, erhu player, and traveler." />
   <meta property="og:image" content="https://t-g.pages.dev/og-image.png" />
   <meta property="og:image:alt" content="Tim G — Personal Hub" />
   <meta property="og:image:width" content="1200" />
@@ -35,7 +35,7 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Tim G — Personal Hub" />
-  <meta name="twitter:description" content="High school student based in San Francisco Bay Area. Builder, photographer, erhu player, and traveler." />
+  <meta name="twitter:description" content="Based in the San Francisco Bay Area. Builder, photographer, erhu player, and traveler." />
   <meta name="twitter:image" content="https://t-g.pages.dev/og-image.png" />
   <meta name="twitter:image:alt" content="Tim G — Personal Hub" />
 
@@ -44,11 +44,11 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
   <script src="js/season-calendar.js?v=5775c00de5c2"></script>
-  <link rel="stylesheet" href="css/styles.css?v=0010efaceee0" />
-  <link rel="stylesheet" href="css/home.css?v=2f6f1bebb9ee" />
+  <link rel="stylesheet" href="css/styles.css?v=f558a23c4659" />
+  <link rel="stylesheet" href="css/home.css?v=bf3d4150fcbb" />
   <link rel="stylesheet" href="css/seasons.css?v=54885eea6829" />
 
-  <link rel="stylesheet" href="css/compact.css?v=97aada9c4257" />
+  <link rel="stylesheet" href="css/compact.css?v=9b5ef4c93f4f" />
 
   <script type="application/ld+json">
   {
@@ -129,6 +129,8 @@
       #site-history-open, #erhu-wiki-open, #erhu-performance-open, #archived-projects-open,
       #duolingo-qr-open, .hub-card__learn, .duolingo-card__frame,
       .duolingo-card__hint { display: none !important; }
+      .featured-card__visual img[data-src], #gallery-preview img[data-src] { display:none; }
+      .featured-card__visual noscript img { opacity:1!important; width:100%; height:100%; object-fit:cover; }
     </style>
   </noscript>
 </head>
@@ -141,6 +143,7 @@
       <a class="site-signature" href="#hero" aria-label="Tim G">tg<span aria-hidden="true">.</span></a>
       <nav class="site-nav" aria-label="Sections" data-i18n-aria="a11y.sections">
         <a href="#about" data-i18n="about.label">About</a>
+        <a href="#notes" data-i18n="notes.title">Notes</a>
         <a href="#projects" data-i18n="links.projects.label">Projects</a>
         <a href="#connect" data-i18n="links.connect.label">Elsewhere</a>
       </nav>
@@ -157,6 +160,7 @@
           <noscript><img src="assets/main-modern.webp" alt="" width="4032" height="3024" /></noscript>
         </div>
       </div>
+      <a class="pelican" href="#project-usa-gallery" data-i18n-aria="photo" aria-label="About this photo"><span>Golden Gate Bridge · San Francisco Bay ↗</span></a>
       <div class="container hero__inner">
         <div class="hero__intro">
           <p class="hero__eyebrow" data-i18n="hero.eyebrow">Hi, I'm</p>
@@ -179,7 +183,7 @@
         </div>
         <aside class="hero__index" aria-label="Explore" data-i18n-aria="a11y.explore">
           <a href="#notes"><span class="hero__notes-label"><span data-i18n="notes.title">Notes</span><svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M143.5-143.5Q120-167 120-200t23.5-56.5Q167-280 200-280t56.5 23.5Q280-233 280-200t-23.5 56.5Q233-120 200-120t-56.5-23.5ZM680-120q0-117-44-218.5T516-516q-76-76-177.5-120T120-680v-120q142 0 265 53t216 146q93 93 146 216t53 265H680Zm-240 0q0-67-25-124.5T346-346q-44-44-101.5-69T120-440v-120q92 0 171.5 34.5T431-431q60 60 94.5 139.5T560-120H440Z"/></svg></span><span aria-hidden="true">→</span></a>
-          <a href="#interest-erhu"><span data-i18n="hero.hearMePlay">Hear me play</span><span aria-hidden="true">→</span></a>
+          <a href="#interest-erhu" aria-haspopup="dialog" aria-controls="erhu-performance-modal"><span data-i18n="hero.hearMePlay">Hear me play</span><span aria-hidden="true">→</span></a>
           <a href="#footer"><span data-i18n="hero.contact">Contact</span><span aria-hidden="true">→</span></a>
         </aside>
       </div>
@@ -195,17 +199,18 @@
         </header>
         <div class="about__body" data-about-content>
           <p class="about__text" data-about-copy="p1">
-            I'm a high school student in the Bay Area. I like having something new to figure out, whether I'm building a project, trying something for the first time, or working on my English.
+            I live in the Bay Area. I like having something new to figure out, whether I'm building a project, trying something for the first time, or working on my English.
           </p>
           <p class="about__text" data-about-copy="p2">
-            Outside of school and projects, Psalm 23 keeps me grounded through busy seasons and reminds me of what matters most.
+            Psalm 23 keeps me grounded through busy seasons and reminds me of what matters most.
           </p>
+          <span id="psalm-status" class="feature-load-status" role="status"></span>
         </div>
       </div>
     </section>
 
     <!-- notes-entrance:start -->
-<section class="notes-entrance" id="notes" aria-labelledby="notes-entrance-title"><div class="container"><a class="notes-entrance__main" href="notes.html"><span class="notes-entrance__heading"><span id="notes-entrance-title" data-i18n="notes.title">Notes</span><svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M143.5-143.5Q120-167 120-200t23.5-56.5Q167-280 200-280t56.5 23.5Q280-233 280-200t-23.5 56.5Q233-120 200-120t-56.5-23.5ZM680-120q0-117-44-218.5T516-516q-76-76-177.5-120T120-680v-120q142 0 265 53t216 146q93 93 146 216t53 265H680Zm-240 0q0-67-25-124.5T346-346q-44-44-101.5-69T120-440v-120q92 0 171.5 34.5T431-431q60 60 94.5 139.5T560-120H440Z"/></svg></span><span class="notes-entrance__action"><span data-i18n="notes.explore">Explore notes</span> <span aria-hidden="true">→</span></span></a><div class="notes-carousel" data-notes-carousel role="region" aria-label="Featured notes" data-i18n-aria="notes.featuredNotes"><div class="notes-carousel__viewport"><div class="notes-carousel__track"><div class="notes-carousel__slide" data-note-slide data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;duskline, a sky that changes with the forecast&quot;,&quot;summary&quot;:&quot;A look at duskline’s new skies, hourly preview, and lower CPU use.&quot;,&quot;href&quot;:&quot;notes/duskline-a-sky-that-changes-with-the-forecast-fc3643bc.html?from=about&quot;}]" href="notes/duskline-a-sky-that-changes-with-the-forecast-fc3643bc.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-320.webp" /><img src="assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-1200.webp" srcset="assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-320.webp 320w, assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-640.webp 640w, assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="A cloudy blue duskline sky with the title A sky that changes with the forecast." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span></span><span class="notes-spotlight__title" lang="en" data-note-title>duskline, a sky that changes with the forecast</span><span class="notes-spotlight__summary" lang="en" data-note-summary>A look at duskline’s new skies, hourly preview, and lower CPU use.</span><span class="notes-spotlight__date"><time datetime="2026-12-18" data-note-date>Dec 18, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;A Day at Fertile GroundWorks&quot;,&quot;summary&quot;:&quot;A meaningful morning spent giving back to the community&quot;,&quot;href&quot;:&quot;notes/a-day-at-fertile-groundworks-d98c9750.html?from=about&quot;}]" href="notes/a-day-at-fertile-groundworks-d98c9750.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-320.webp" /><img src="assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-1200.webp" srcset="assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-320.webp 320w, assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-640.webp 640w, assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="Cover reading “a little time, a meaningful impact”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="c-bbc54b69f70e">Volunteering</span><span data-note-category="c-f354ee99e2bc">Community</span></span><span class="notes-spotlight__title" lang="en" data-note-title>A Day at Fertile GroundWorks</span><span class="notes-spotlight__summary" lang="en" data-note-summary>A meaningful morning spent giving back to the community</span><span class="notes-spotlight__date"><time datetime="2026-11-08" data-note-date>Nov 8, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;Why I built duskline&quot;,&quot;summary&quot;:&quot;I wanted to check the weather in Tokyo as easily as I check it at home, on my phone or my computer.&quot;,&quot;href&quot;:&quot;notes/tomorrow-somewhere-else-f10ed0de.html?from=about&quot;}]" href="notes/tomorrow-somewhere-else-f10ed0de.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-320.webp" /><img src="assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-1200.webp" srcset="assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-320.webp 320w, assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-640.webp 640w, assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="Cover reading “The story behind duskline”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span><span data-note-category="learning">Learning</span></span><span class="notes-spotlight__title" lang="en" data-note-title>Why I built duskline</span><span class="notes-spotlight__summary" lang="en" data-note-summary>I wanted to check the weather in Tokyo as easily as I check it at home, on my phone or my computer.</span><span class="notes-spotlight__date"><time datetime="2026-11-07" data-note-date>Nov 7, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;A workbench in the browser&quot;,&quot;summary&quot;:&quot;Why I built Kit, an ad-free collection of browser tools for jobs like shrinking a photo or finding a symbol.&quot;,&quot;href&quot;:&quot;notes/a-workbench-in-the-browser-baf1589c.html?from=about&quot;}]" href="notes/a-workbench-in-the-browser-baf1589c.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-320.webp" /><img src="assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-1200.webp" srcset="assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-320.webp 320w, assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-640.webp 640w, assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="Cover reading “The story behind Kit”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span><span data-note-category="learning">Learning</span></span><span class="notes-spotlight__title" lang="en" data-note-title>A workbench in the browser</span><span class="notes-spotlight__summary" lang="en" data-note-summary>Why I built Kit, an ad-free collection of browser tools for jobs like shrinking a photo or finding a symbol.</span><span class="notes-spotlight__date"><time datetime="2026-11-07" data-note-date>Nov 7, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;That “noise” was data&quot;,&quot;summary&quot;:&quot;Exploring SAME through Signal Lab: What message is encoded in an emergency alert&quot;,&quot;href&quot;:&quot;notes/2026-10-29-that-noise-was-data.html?from=about&quot;},{&quot;language&quot;:&quot;zh&quot;,&quot;title&quot;:&quot;原来，“噪声” 里藏着数据&quot;,&quot;summary&quot;:&quot;用 Signal Lab 探索 SAME 编码：紧急警报里的报头藏着什么信息？&quot;,&quot;href&quot;:&quot;notes/2026-10-29-that-noise-was-data.zh.html?from=about&quot;}]" href="notes/2026-10-29-that-noise-was-data.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-320.webp" /><img src="assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-1200.webp" srcset="assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-320.webp 320w, assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-640.webp 640w, assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="A blue, purple, and teal gradient with the title “That noise was data” and subtitle “Exploring SAME through Signal Lab”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span><span data-note-category="learning">Learning</span></span><span class="notes-spotlight__title" lang="en" data-note-title>That “noise” was data</span><span class="notes-spotlight__summary" lang="en" data-note-summary>Exploring SAME through Signal Lab: What message is encoded in an emergency alert</span><span class="notes-spotlight__date"><time datetime="2026-10-29" data-note-date>Oct 29, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;Set up a CMS (content management system) for notes on this site.&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.html?from=about&quot;},{&quot;language&quot;:&quot;zh&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;配置了 CMS（内容管理系统），实现本站的随记功能。&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.zh.html?from=about&quot;},{&quot;language&quot;:&quot;zh-Hant&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;設定了 CMS（內容管理系統），實現本站的隨記功能。&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.zh-Hant.html?from=about&quot;},{&quot;language&quot;:&quot;ja&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;このサイトにノートを投稿できるよう、CMS（コンテンツ管理システム）を設定しました。&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.ja.html?from=about&quot;},{&quot;language&quot;:&quot;ko&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;이 사이트에 노트를 올릴 수 있도록 CMS(콘텐츠 관리 시스템)를 설정했어요.&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.ko.html?from=about&quot;},{&quot;language&quot;:&quot;es&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;Configuré un CMS (sistema de gestión de contenidos) para publicar notas en este sitio.&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.es.html?from=about&quot;}]" href="notes/2026-10-29-102031.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904290429;--note-cover-width:1731px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-320.webp" /><img src="assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-1731.webp" srcset="assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-320.webp 320w, assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-640.webp 640w, assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-1280.webp 1280w, assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-1731.webp 1731w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1731" height="909" alt="An image with the text “First note on my site”" loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span></span><span class="notes-spotlight__title" lang="en" data-note-title>it works!</span><span class="notes-spotlight__summary" lang="en" data-note-summary>Set up a CMS (content management system) for notes on this site.</span><span class="notes-spotlight__date"><time datetime="2026-10-29" data-note-date>Oct 29, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div></div></div><div class="notes-carousel__controls" hidden><button type="button" data-note-prev aria-label="Previous note" data-i18n-aria="notes.previousSlide">←</button><div class="notes-carousel__dots" data-note-dots></div><button type="button" data-note-next aria-label="Next note" data-i18n-aria="notes.nextSlide">→</button></div><p class="visually-hidden" data-note-carousel-status role="status" aria-live="polite"></p></div></div></section>
+<section class="notes-entrance" id="notes" aria-labelledby="notes-entrance-title"><div class="container"><a class="notes-entrance__main" href="notes.html"><span class="notes-entrance__heading"><span id="notes-entrance-title" data-i18n="notes.title">Notes</span><svg viewBox="0 -960 960 960" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M143.5-143.5Q120-167 120-200t23.5-56.5Q167-280 200-280t56.5 23.5Q280-233 280-200t-23.5 56.5Q233-120 200-120t-56.5-23.5ZM680-120q0-117-44-218.5T516-516q-76-76-177.5-120T120-680v-120q142 0 265 53t216 146q93 93 146 216t53 265H680Zm-240 0q0-67-25-124.5T346-346q-44-44-101.5-69T120-440v-120q92 0 171.5 34.5T431-431q60 60 94.5 139.5T560-120H440Z"/></svg></span><span class="notes-entrance__action"><span data-i18n="notes.explore">Explore notes</span> <span aria-hidden="true">→</span></span></a><div class="notes-carousel" data-notes-carousel role="region" aria-label="Featured notes" data-i18n-aria="notes.featuredNotes"><div class="notes-carousel__viewport"><div class="notes-carousel__track"><div class="notes-carousel__slide" data-note-slide data-note-key="d2f9d0bad25fb2a43156cb2935bab5a075e22fab6bdfe09d2b45f971938fe36e" data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;duskline, a sky that changes with the forecast&quot;,&quot;summary&quot;:&quot;A look at duskline’s new skies, hourly preview, and lower CPU use.&quot;,&quot;href&quot;:&quot;notes/duskline-a-sky-that-changes-with-the-forecast-fc3643bc.html?from=about&quot;}]" href="notes/duskline-a-sky-that-changes-with-the-forecast-fc3643bc.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-320.webp" /><img fetchpriority="low" src="assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-1200.webp" srcset="assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-320.webp 320w, assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-640.webp 640w, assets/notes/2026-12-18-fc3643bc/7b5630ece9e15013f6dd-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="A cloudy blue duskline sky with the title A sky that changes with the forecast." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span></span><span class="notes-spotlight__title" lang="en" data-note-title>duskline, a sky that changes with the forecast</span><span class="notes-spotlight__summary" lang="en" data-note-summary>A look at duskline’s new skies, hourly preview, and lower CPU use.</span><span class="notes-spotlight__date"><time datetime="2026-12-18" data-note-date>Dec 18, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-key="983703cff5cc88321274b47dc07f1e99173b61c970619fe4fbb920c0060bdf8f" data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;A Day at Fertile GroundWorks&quot;,&quot;summary&quot;:&quot;A meaningful morning spent giving back to the community&quot;,&quot;href&quot;:&quot;notes/a-day-at-fertile-groundworks-d98c9750.html?from=about&quot;}]" href="notes/a-day-at-fertile-groundworks-d98c9750.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-320.webp" /><img fetchpriority="low" src="assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-1200.webp" srcset="assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-320.webp 320w, assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-640.webp 640w, assets/notes/2026-11-08-d98c9750/e9498a42d0fddfb07676-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="Cover reading “a little time, a meaningful impact”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="c-bbc54b69f70e">Volunteering</span><span data-note-category="c-f354ee99e2bc">Community</span></span><span class="notes-spotlight__title" lang="en" data-note-title>A Day at Fertile GroundWorks</span><span class="notes-spotlight__summary" lang="en" data-note-summary>A meaningful morning spent giving back to the community</span><span class="notes-spotlight__date"><time datetime="2026-11-08" data-note-date>Nov 8, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-key="a32b71dd1e54c148c2534bccbb6807d91ec9c211bebb516c1f1160f3eed79316" data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;Why I built duskline&quot;,&quot;summary&quot;:&quot;I wanted to check the weather in Tokyo as easily as I check it at home, on my phone or my computer.&quot;,&quot;href&quot;:&quot;notes/tomorrow-somewhere-else-f10ed0de.html?from=about&quot;}]" href="notes/tomorrow-somewhere-else-f10ed0de.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-320.webp" /><img fetchpriority="low" src="assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-1200.webp" srcset="assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-320.webp 320w, assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-640.webp 640w, assets/notes/2026-11-07-f10ed0de/e5d04d5ca5d7b132cd78-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="Cover reading “The story behind duskline”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span><span data-note-category="learning">Learning</span></span><span class="notes-spotlight__title" lang="en" data-note-title>Why I built duskline</span><span class="notes-spotlight__summary" lang="en" data-note-summary>I wanted to check the weather in Tokyo as easily as I check it at home, on my phone or my computer.</span><span class="notes-spotlight__date"><time datetime="2026-11-07" data-note-date>Nov 7, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-key="c76292328f2e7d47cbfdc010cdb1e3ce309903338227a8bfd0a1e28b81020d15" data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;A workbench in the browser&quot;,&quot;summary&quot;:&quot;Why I built Kit, an ad-free collection of browser tools for jobs like shrinking a photo or finding a symbol.&quot;,&quot;href&quot;:&quot;notes/a-workbench-in-the-browser-baf1589c.html?from=about&quot;}]" href="notes/a-workbench-in-the-browser-baf1589c.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-320.webp" /><img fetchpriority="low" src="assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-1200.webp" srcset="assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-320.webp 320w, assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-640.webp 640w, assets/notes/2026-11-07-baf1589c/ff6c1fffbb10336760cd-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="Cover reading “The story behind Kit”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span><span data-note-category="learning">Learning</span></span><span class="notes-spotlight__title" lang="en" data-note-title>A workbench in the browser</span><span class="notes-spotlight__summary" lang="en" data-note-summary>Why I built Kit, an ad-free collection of browser tools for jobs like shrinking a photo or finding a symbol.</span><span class="notes-spotlight__date"><time datetime="2026-11-07" data-note-date>Nov 7, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-key="e5c388cf17d1cb560e9dd861102ab8cccbba10c90239084d862c619e513cf199" data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;That “noise” was data&quot;,&quot;summary&quot;:&quot;Exploring SAME through Signal Lab: What message is encoded in an emergency alert&quot;,&quot;href&quot;:&quot;notes/2026-10-29-that-noise-was-data.html?from=about&quot;},{&quot;language&quot;:&quot;zh&quot;,&quot;title&quot;:&quot;原来，“噪声” 里藏着数据&quot;,&quot;summary&quot;:&quot;用 Signal Lab 探索 SAME 编码：紧急警报里的报头藏着什么信息？&quot;,&quot;href&quot;:&quot;notes/2026-10-29-that-noise-was-data.zh.html?from=about&quot;}]" href="notes/2026-10-29-that-noise-was-data.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904761905;--note-cover-width:1200px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-320.webp" /><img fetchpriority="low" src="assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-1200.webp" srcset="assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-320.webp 320w, assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-640.webp 640w, assets/notes/2026-10-29-that-noise-was-data/9121c38408db73595f74-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1200" height="630" alt="A blue, purple, and teal gradient with the title “That noise was data” and subtitle “Exploring SAME through Signal Lab”." loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span><span data-note-category="learning">Learning</span></span><span class="notes-spotlight__title" lang="en" data-note-title>That “noise” was data</span><span class="notes-spotlight__summary" lang="en" data-note-summary>Exploring SAME through Signal Lab: What message is encoded in an emergency alert</span><span class="notes-spotlight__date"><time datetime="2026-10-29" data-note-date>Oct 29, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div><div class="notes-carousel__slide" data-note-slide data-note-key="991f9c4d8837c367eb9cb4d99401c3c0e433f4e66015f43766e06d461fa5bf13" data-note-featured="true"><a class="notes-spotlight notes-spotlight--photo" data-note-versions="[{&quot;language&quot;:&quot;en&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;Set up a CMS (content management system) for notes on this site.&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.html?from=about&quot;},{&quot;language&quot;:&quot;zh&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;配置了 CMS（内容管理系统），实现本站的随记功能。&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.zh.html?from=about&quot;},{&quot;language&quot;:&quot;zh-Hant&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;設定了 CMS（內容管理系統），實現本站的隨記功能。&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.zh-Hant.html?from=about&quot;},{&quot;language&quot;:&quot;ja&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;このサイトにノートを投稿できるよう、CMS（コンテンツ管理システム）を設定しました。&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.ja.html?from=about&quot;},{&quot;language&quot;:&quot;ko&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;이 사이트에 노트를 올릴 수 있도록 CMS(콘텐츠 관리 시스템)를 설정했어요.&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.ko.html?from=about&quot;},{&quot;language&quot;:&quot;es&quot;,&quot;title&quot;:&quot;it works!&quot;,&quot;summary&quot;:&quot;Configuré un CMS (sistema de gestión de contenidos) para publicar notas en este sitio.&quot;,&quot;href&quot;:&quot;notes/2026-10-29-102031.es.html?from=about&quot;}]" href="notes/2026-10-29-102031.html?from=about"><span class="notes-spotlight__image"><span class="notes-spotlight__media" data-native-img-load style="--note-cover-ratio:1.904290429;--note-cover-width:1731px"><picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-320.webp" /><img fetchpriority="low" src="assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-1731.webp" srcset="assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-320.webp 320w, assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-640.webp 640w, assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-1280.webp 1280w, assets/notes/2026-10-29-102031/5ec2baa950dd43804d6c-1731.webp 1731w" sizes="(max-width: 767px) calc(100vw - 32px), 720px" width="1731" height="909" alt="An image with the text “First note on my site”" loading="lazy" decoding="async" /></picture></span></span><span class="notes-spotlight__copy"><span class="note-categories"><span data-note-category="projects">Projects</span></span><span class="notes-spotlight__title" lang="en" data-note-title>it works!</span><span class="notes-spotlight__summary" lang="en" data-note-summary>Set up a CMS (content management system) for notes on this site.</span><span class="notes-spotlight__date"><time datetime="2026-10-29" data-note-date>Oct 29, 2026</time></span><span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div></div></div><div class="notes-carousel__controls" hidden><button type="button" data-note-prev aria-label="Previous note" data-i18n-aria="notes.previousSlide">←</button><div class="notes-carousel__dots" data-note-dots></div><button type="button" data-note-next aria-label="Next note" data-i18n-aria="notes.nextSlide">→</button></div><p class="visually-hidden" data-note-carousel-status role="status" aria-live="polite"></p></div><label class="notes-rotate" hidden><input type="checkbox" id="notes-autoplay" checked /><span data-i18n="notes.rotate">Auto-rotate notes</span></label></div></section>
     <!-- notes-entrance:end -->
 
     <!-- 3. Interests -->
@@ -232,6 +237,7 @@
               </svg>
             </div>
             <h3 class="interest-card__title" data-i18n="interests.erhu.title">Erhu</h3>
+            <noscript><a href="assets/erhu/always-with-me-performance.mp4">Watch my performance</a></noscript>
             <p class="interest-card__desc" data-i18n="interests.erhu.desc">Traditional Chinese two-string instrument</p>
             <div class="erhu-actions">
               <button type="button" class="interest-card__learn erhu-actions__watch" id="erhu-performance-open" aria-haspopup="dialog" aria-controls="erhu-performance-modal" aria-expanded="false"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span data-i18n="interests.erhu.watch">Watch my performance</span></button>
@@ -298,6 +304,7 @@
               <svg class="lang-picker__chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 5.5L7 9.5 11 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="host-switcher lang-picker__menu" role="radiogroup" id="host-switcher-section" aria-labelledby="project-host-label-section" hidden>
+              <p class="host-help" data-i18n="host.hint"></p>
               <button type="button" class="host-option lang-picker__option is-selected" role="radio" aria-checked="true" data-host="cloudflare">
                 <span class="lang-picker__check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7 9.5 3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 <span class="project-host__text"><span class="host-option__kicker" data-i18n="host.main">Main line</span><span class="host-option__name" data-i18n="host.cloudflare">Cloudflare</span></span>
@@ -369,7 +376,8 @@
               </div>
             </div>
             <div class="featured-card__visual featured-card__visual--photo featured-card__visual--gallery gallery-preview" id="gallery-preview">
-              <img data-src="assets/gallery/bixby_bridge.webp" alt="" width="1200" height="900" decoding="async" />
+              <img data-src="assets/gallery/bixby_bridge.webp" alt="" width="1200" height="900" decoding="async" /><noscript><img src="assets/gallery/bixby_bridge.webp" loading="lazy" alt="" /></noscript>
+              <span class="gallery-caption" hidden></span>
               <span class="gallery-preview__location" id="gallery-preview-location" aria-hidden="true">Monterey County, CA</span>
               <button type="button" class="gallery-preview__toggle" hidden aria-label="Pause photo slideshow"><svg class="gallery-preview__pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg><svg class="gallery-preview__play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M5 3v10l8-5z"/></svg></button>
             </div>
@@ -378,7 +386,7 @@
             Project cards use one CTA, selected from the host preference.
             URLs live in data-url-cloudflare / data-url-github; applied by the project-host module.
           -->
-          <article class="featured-card featured-card--kit" data-project="kit"
+          <article id="project-kit" class="featured-card featured-card--kit" data-project="kit"
             data-url-cloudflare="https://trykit.pages.dev/"
             data-url-github="https://tgthms.github.io/kit/">
             <a
@@ -438,7 +446,7 @@
               </div>
             </div>
             <div class="featured-card__visual featured-card__visual--photo featured-card__visual--kit" aria-hidden="true">
-              <img data-src="assets/projects/kit-og.jpg" alt="" width="1200" height="630" decoding="async" />
+              <img data-src="assets/projects/kit-og.jpg" alt="" width="1200" height="630" decoding="async" /><noscript><img src="assets/projects/kit-og.jpg" loading="lazy" alt="" /></noscript>
             </div>
           </article>
 
@@ -502,11 +510,11 @@
               </div>
             </div>
             <div class="featured-card__visual featured-card__visual--photo featured-card__visual--signal" aria-hidden="true">
-              <img data-src="assets/projects/signal-lab.svg" alt="" width="1200" height="630" decoding="async" />
+              <img data-src="assets/projects/signal-lab.svg" alt="" width="1200" height="630" decoding="async" /><noscript><img src="assets/projects/signal-lab.svg" loading="lazy" alt="" /></noscript>
             </div>
           </article>
 
-          <article class="featured-card featured-card--duskline" data-project="duskline"
+          <article id="project-duskline" class="featured-card featured-card--duskline" data-project="duskline"
             data-url-cloudflare="https://dusklineweather.pages.dev"
             data-url-github="https://tgthms.github.io/duskline/">
             <a
@@ -566,7 +574,7 @@
               </div>
             </div>
             <div class="featured-card__visual featured-card__visual--photo featured-card__visual--duskline" aria-hidden="true">
-              <img data-src="assets/projects/duskline.jpg" alt="" width="1152" height="864" decoding="async" />
+              <img data-src="assets/projects/duskline.jpg" alt="" width="1152" height="864" decoding="async" /><noscript><img src="assets/projects/duskline.jpg" loading="lazy" alt="" /></noscript>
             </div>
           </article>
 
@@ -632,6 +640,7 @@
                 </svg>
               </span>
             </a>
+            <button type="button" class="github-activity" data-i18n="activity" aria-expanded="false" hidden>Contributions</button>
           </li>
           <li class="" style="--stagger: 1">
             <!-- Instagram for most languages; WeChat ID when Chinese (swapped by language.js) -->
@@ -730,23 +739,6 @@
               </button>
             </div>
           </li>
-          <li class="link-grid__divider" aria-hidden="true"></li>
-          <li class="link-grid__link-item" style="--stagger: 3">
-            <a class="link-card" href="https://trivalleymarssociety.com" target="_blank" rel="noopener noreferrer">
-              <div class="link-card__icon link-card__icon--image" aria-hidden="true">
-                <img data-src="assets/projects/tri-valley-mars-society.png" alt="" width="768" height="768" decoding="async" />
-              </div>
-              <div class="link-card__text">
-                <span class="link-card__label">Tri Valley Mars Society</span>
-                <span class="link-card__sub">trivalleymarssociety.com</span>
-              </div>
-              <span class="link-card__arrow" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M4 12L12 4M6 4h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </a>
-          </li>
         </ul>
       </div>
     </section>
@@ -833,7 +825,7 @@
               </div>
             </div>
             <div class="featured-card__visual featured-card__visual--photo featured-card__visual--usa" aria-hidden="true">
-              <img data-src="assets/projects/usa-og.jpg" alt="" width="1200" height="675" decoding="async" />
+              <img data-src="assets/projects/usa-og.jpg" alt="" width="1200" height="675" decoding="async" /><noscript><img src="assets/projects/usa-og.jpg" loading="lazy" alt="" /></noscript>
             </div>
           </article>
 
@@ -894,7 +886,7 @@
               </div>
             </div>
             <div class="featured-card__visual featured-card__visual--photo featured-card__visual--japan" aria-hidden="true">
-              <img data-src="assets/projects/japan-og.jpg" alt="" width="1200" height="675" decoding="async" />
+              <img data-src="assets/projects/japan-og.jpg" alt="" width="1200" height="675" decoding="async" /><noscript><img src="assets/projects/japan-og.jpg" loading="lazy" alt="" /></noscript>
             </div>
           </article>
 
@@ -1184,7 +1176,7 @@
       </blockquote>
       <div class="footer__contact">
         <span data-i18n="footer.contact">Contact:</span>
-        <a class="footer__email" href="mailto:contact.timg@icloud.com">contact.timg@icloud.com</a>
+        <!--email_off--><a class="footer__email" href="mailto:contact.timg@icloud.com">contact.timg@icloud.com</a><!--/email_off-->
         <button type="button" class="footer__copy-email" id="copy-email" hidden><span data-i18n="contact.copy">Copy email</span><span aria-hidden="true" class="copy-email__mark">⧉</span></button>
       </div>
       <p class="visually-hidden" id="contact-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -1201,38 +1193,22 @@
     </div>
   </footer>
 
-  <script src="js/preferences.js?v=dc8aac2d324d"></script>
-  <script src="js/i18n/data.js?v=8badb40bc991"></script>
-  <script src="js/i18n/core.js?v=9c901657f9db"></script>
-  <script src="js/i18n/theme.js?v=27e8a00c2ee5"></script>
-  <script src="js/i18n/controls.js?v=9183ed691488"></script>
-  <script src="js/i18n/project-host.js?v=35b56e6bdb1d"></script>
-  <script src="js/i18n/language.js?v=efd8d17959f5"></script>
-  <script src="js/erhu-content.js?v=54853c9605ca"></script>
-  <script src="js/erhu.js?v=d6426a683a0a"></script>
-  <script src="js/archived-projects.js?v=a0ce08a6ce8f"></script>
-  <script src="js/about.js?v=cfcf08b1d2b9"></script>
-  <script src="js/github-card.js?v=e1ed9570aca4"></script>
-  <script src="js/image-loader.js?v=4eaf72719b94"></script>
+  <script src="js/i18n/site.js?v=47543963ace0"></script>
   <script src="js/gallery-photos.js?v=ff53a3b7ac36"></script>
-  <script src="js/gallery-preview.js?v=daad2733fc73"></script>
-  <script src="js/haptics.js?v=189f612efc57"></script>
-  <script type="application/json" data-feature="site-history-open" data-feature-src="js/site-history-content.js?v=904e3d384f3a"></script>
-  <script type="application/json" data-feature="site-history-open" data-feature-src="js/site-history.js?v=bcca24d9a5f4"></script>
-  <script src="js/psalm-content.js?v=d0c1edf83dd2"></script>
-  <script src="js/psalm.js?v=f73643cec70a"></script>
-  <script src="js/contact.js?v=9d43bce92279"></script>
+  <script type="application/json" data-feature="site-history-open" data-feature-src="js/site-history-content.js?v=f62bc365a4bd"></script>
+  <script type="application/json" data-feature="site-history-open" data-feature-src="js/site-history.js?v=2c7bf3b3b7e1"></script>
+  <script type="application/json" data-feature="psalm" data-feature-src="js/psalm-content.js?v=f749c20ab898"></script>
+  <script type="application/json" data-feature="psalm" data-feature-src="js/psalm.js?v=f10df9b6473e"></script>
   <script type="application/json" data-feature="rally-open" data-feature-src="js/rally-engine.js?v=2080f13d66a7"></script>
   <script type="application/json" data-feature="rally-open" data-feature-src="js/rally-picker.js?v=541dba0bc94b"></script>
   <script type="application/json" data-feature="rally-open" data-feature-src="js/rally-effects.js?v=3965bd42b086"></script>
   <script type="application/json" data-feature="rally-open" data-feature-src="js/rally.js?v=d3ef489b9221"></script>
-  <script src="js/main.js?v=1ee09ffeb61e"></script>
-  <script src="js/home-features.js?v=140c9e829fa1"></script>
-  <script src="js/notes.js?v=a7183ad3e6ec"></script>
-  <script src="js/notes-carousel.js?v=5d9a31017cc9"></script>
-  <script src="js/home-navigation.js?v=16e1e90f5a36"></script>
+  <script src="js/home.js?v=5225cf6117ce"></script>
+  <script src="js/notes.js?v=04ce7fe05005"></script>
+  <script src="js/notes-carousel.js?v=b81fc06c76d1"></script>
   <script src="js/birthday.js?v=e7db08027961" data-balloons-src="js/vendor/balloons.js?v=786d5e95e0f9"></script>
   <dialog class="season-stage" id="season-stage" aria-labelledby="season-stage-title" tabindex="-1">
+    <button class="stage-dismiss" type="button" data-i18n-aria="dismiss" aria-label="Close">×</button>
     <div class="season-stage__inner">
       <p class="season-stage__title" id="season-stage-title"></p>
       <div class="season-stage__clock" role="timer" aria-live="off" id="season-stage-timer">
@@ -1243,6 +1219,6 @@
       <p class="visually-hidden" id="season-stage-status" role="status" aria-live="polite"></p>
     </div>
   </dialog>
-  <script src="js/seasons.js?v=f5ac0303b05d" data-content-src="js/season-content.js?v=f9f8d703332f" data-number-flow-src="js/vendor/number-flow.mjs?v=6fe2b490b372" data-fireworks-src="js/vendor/fireworks.js?v=dae8c6b54658"></script>
+  <script src="js/seasons.js?v=a57866e3d90f" data-content-src="js/season-content.js?v=f9f8d703332f" data-number-flow-src="js/vendor/number-flow.mjs?v=6fe2b490b372" data-fireworks-src="js/vendor/fireworks.js?v=dae8c6b54658"></script>
 </body>
 </html>

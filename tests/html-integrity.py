@@ -54,6 +54,9 @@ class Check(HTMLParser):
                 parts = candidate.strip().split()
                 if parts and not (self.page.parent / parts[0]).is_file():
                     errors.append(f'Missing responsive image: {parts[0]}')
+        if self.page.name == '404.html' and tag == 'link' and a.get('rel') in ('icon','apple-touch-icon'):
+            if not href.startswith('/'):
+                errors.append(f'Use root-relative icons for nested 404 URLs: {href}')
         if tag == 'a' and a.get('target') == '_blank':
             if not {'noopener', 'noreferrer'}.issubset(a.get('rel', '').split()):
                 errors.append(f'External link rel: {href}')

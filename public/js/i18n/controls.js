@@ -335,6 +335,8 @@ function initControlsPanel() {
     setOpen(!open);
   });
 
+  const dismiss = panel.querySelector('.sheet-dismiss');
+  if (dismiss) dismiss.addEventListener('click', () => setOpen(false));
   if (backdrop) {
     backdrop.addEventListener("click", function () {
       setOpen(false);

@@ -22,6 +22,30 @@
   var empty = section.querySelector("[data-comments-empty]");
   var status = section.querySelector("[data-comments-status]");
   var endpoint = "https://notes-likes.tgthms.workers.dev/comments/" + section.getAttribute("data-note-comments");
+  const closes = Date.parse(section.dataset.commentsUntil);
+  const isClosed = () => section.hasAttribute('data-read-only') || Date.now() >= closes;
+  const closedLabel = document.createElement('p');
+  closedLabel.className = 'note-comments__muted';
+  closedLabel.hidden = true;
+  form.before(closedLabel);
+  function checkDeadline() {
+    if (isClosed()) {
+      closedLabel.hidden = false;
+      if (bodyField.value) {
+        bodyField.readOnly = nameField.readOnly = true;
+        submit.disabled = true;
+      } else form.hidden = true;
+    }
+    else if (Number.isFinite(closes)) setTimeout(checkDeadline, Math.min(2147483647, closes - Date.now()));
+  }
+  checkDeadline();
+  const counter = document.createElement('output');
+  bodyField.after(counter);
+  bodyField.placeholder = ' ';
+  function countCharacters() {
+    counter.textContent = bodyField.value.length >= 1000 ? bodyField.value.length + ' / 1200' : '';
+  }
+  bodyField.addEventListener('input', countCharacters);
   var next = null;
   var loaded = false;
   var loading = false;
@@ -33,6 +57,10 @@
     var lang = root.getAttribute("data-language") || "en";
     var words = copy[lang] || copy.en;
     section.lang = lang;
+    const labels = TRANSLATIONS[lang].notes;
+    closedLabel.textContent = labels.commentsClosed;
+    section.querySelectorAll('[data-report]').forEach(a => a.textContent = labels.report);
+    section.querySelectorAll('[data-author]').forEach(b => b.textContent = labels.author);
     section.querySelector("h2").textContent = words[0];
     form.querySelector('[for="note-comment-name"]').textContent = words[1];
     form.querySelector('[for="note-comment-body"]').textContent = words[2];
@@ -75,6 +103,16 @@
     body.dir = "auto";
     body.textContent = comment.body;
     line.append(name, time);
+    if (comment.author) {
+      const badge = document.createElement('strong');
+      badge.setAttribute('data-author','');
+      line.append(badge);
+    }
+    const report = document.createElement('a');
+    report.setAttribute('data-report','');
+    report.href = 'mailto:contact.timg@icloud.com?subject=' + encodeURIComponent('Comment #' + comment.id) +
+      '&body=' + encodeURIComponent(location.origin + location.pathname + '\n');
+    line.append(report);
     item.append(line, body);
     if (first) list.prepend(item);
     else list.append(item);
@@ -91,12 +129,12 @@
       next = page.next;
       loaded = true;
       empty.hidden = Boolean(list.childElementCount);
-      form.hidden = false;
+      form.hidden = isClosed();
       more.hidden = !next;
       if (focused && added.length) {
         added[0].tabIndex = -1;
         added[0].focus({ preventScroll: true });
-      } else if (focused && !next) nameField.focus({ preventScroll: true });
+      } else if (focused && !next && !isClosed()) nameField.focus({ preventScroll: true });
       message = -1;
     }).catch(function () { message = 8; }).finally(function () {
       loading = false;
@@ -107,7 +145,7 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    if (posting) return;
+    if (posting || isClosed()) return;
     var name = nameField.value.trim();
     var body = bodyField.value.trim();
     if (!name || !body) {
@@ -122,6 +160,7 @@
       retry = { submission: id, name: name, body: body, website: form.elements.namedItem("website").value };
     }
     posting = true;
+    form.setAttribute('aria-busy','true');
     nameField.readOnly = bodyField.readOnly = true;
     submit.setAttribute("aria-disabled", "true");
     message = -1;
@@ -130,12 +169,14 @@
       show(comment, true);
       empty.hidden = true;
       bodyField.value = "";
+      countCharacters();
       retry = null;
       message = 9;
     }).catch(function (error) {
       message = error === 429 ? 11 : error === 409 ? 12 : 10;
     }).finally(function () {
       posting = false;
+      form.removeAttribute('aria-busy');
       nameField.readOnly = bodyField.readOnly = false;
       submit.removeAttribute("aria-disabled");
       renderLabels();

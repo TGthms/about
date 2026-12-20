@@ -2750,13 +2750,24 @@ html[data-theme="dark"] ::selection {
   color: var(--ink);
 }
 
-/* Korean fonts load only after Korean is selected. Keep words together where
+/* Use native Korean type to avoid downloading dozens of font subsets. Keep words together where
    possible; overflow-wrap allows a safe fallback for URLs and narrow dialogs. */
 html[data-language="ko"] body {
-  --font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: "Noto Serif KR", "Batang", serif;
+  --font: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: "AppleMyungjo", "Batang", serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
 .note-availability { display: block; font-size: .75rem; color: var(--mute); line-height: 1.5; margin-top: 4px; }
+
+.sheet-dismiss, .stage-dismiss {
+  position: absolute; right: 12px; top: 8px; z-index: 3; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: 50%; background: transparent;
+  font: 22px/1 system-ui; color: inherit; cursor: pointer;
+}
+.stage-dismiss { top: max(16px, env(safe-area-inset-top)); color: white; }
+@media(min-width:768px){.sheet-dismiss { display:none; }}
+
+.controls-panel__surface .sheet-dismiss {top:10px; right:12px; z-index:8;}
+.controls-panel__surface .host-help {max-width:none; padding:0 0 10px;}

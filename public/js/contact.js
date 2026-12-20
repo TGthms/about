@@ -35,6 +35,11 @@
     if (busy) return;
     busy = true; status.textContent = "";
     var text = email.textContent.trim(), success = false;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text)) {
+      status.textContent = words().failed;
+      busy = false;
+      return;
+    }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try { await navigator.clipboard.writeText(text); success = true; } catch (_) { success = fallbackCopy(text); }

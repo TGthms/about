@@ -9,6 +9,31 @@ export function moveItem(items, from, to) {
   if (from < 0 || to < 0 || from >= items.length || to >= items.length) return items;
   const [value] = items.splice(from, 1); items.splice(to, 0, value); return items;
 }
+export function makeMainLanguage(note, language) {
+  const versions = note.translations || [];
+  const index = versions.findIndex(version => version.language === language);
+  if (index === -1) {
+    note.language = language;
+    return;
+  }
+
+  const promoted = versions[index];
+  const previous = {...promoted, published: note.published === true};
+  for (const field of ['language', 'title', 'summary', 'excerpt', 'body', 'blocks', 'same_study']) {
+    if (Object.hasOwn(note, field)) previous[field] = note[field];
+    else delete previous[field];
+    if (Object.hasOwn(promoted, field)) note[field] = promoted[field];
+    else delete note[field];
+  }
+  note.body ??= '';
+  const sharedFont = note.font ?? 'default';
+  if (promoted.font !== undefined && promoted.font !== sharedFont) {
+    previous.font = sharedFont;
+    for (const version of versions) if (version !== promoted) version.font ??= sharedFont;
+    note.font = promoted.font;
+  }
+  versions[index] = previous;
+}
 export function fieldSpec(field, components) {
   return field.component ? {...components[field.component], ...field} : field;
 }

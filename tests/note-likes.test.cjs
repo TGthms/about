@@ -11,6 +11,7 @@ test('Notes reactions are shared across hosts and restricted to live notes', asy
   db.exec(readFileSync('tools/notes-likes/migrations/0001_likes.sql', 'utf8'));
   db.exec(readFileSync('tools/notes-likes/migrations/0002_comments.sql', 'utf8'));
   const active = 'a'.repeat(64);
+  const closed = 'f'.repeat(64);
   const expired = 'b'.repeat(64);
   const missing = 'c'.repeat(64);
   const token = '1'.repeat(32);
@@ -18,7 +19,7 @@ test('Notes reactions are shared across hosts and restricted to live notes', asy
   const primary = 'https://timgong.me';
   const backup = 'https://t-g.pages.dev';
   let limited = false;
-  t.mock.method(globalThis, 'fetch', async () => Response.json({[active]: null, [expired]: '2020-01-01T00:00:00Z'}));
+  t.mock.method(globalThis, 'fetch', async () => Response.json({[closed]: {expires:null, likes:false, readOnly:true}, [active]: null, [expired]: '2020-01-01T00:00:00Z'}));
   const env = {
     COMMENTS_OPEN: 'true',
     COMMENT_LIMIT: {limit: async () => ({success: !limited})},
@@ -86,6 +87,10 @@ test('Notes reactions are shared across hosts and restricted to live notes', asy
   assert.equal((await request(path, {body: {...fixture, website: 'bot'}})).status, 400);
   assert.equal((await request(path, {body: {...fixture, name: '   '}})).status, 400);
   assert.equal((await request(path + '?before=bad')).status, 400);
+  assert.equal((await request(closed)).status, 404);
+  assert.equal((await request('comments/' + closed)).status, 200);
+  assert.equal((await request('comments/' + closed, {body:fixture})).status, 404);
+  assert.equal((await request(path, {body:{...fixture,submission:'owner:' + token}})).status,400);
   const posted = await request(path, {body: fixture});
   assert.equal(posted.status, 201);
   const comment = await posted.json();

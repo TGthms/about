@@ -337,6 +337,7 @@
   }
 
   window.renderErhuWiki = render;
+  window.openErhuPerformance = function (anchor) { show(true, anchor); };
   openButton.addEventListener("click", function () { show(false, openButton); });
   performanceButton.addEventListener("click", function () { show(true, performanceButton); });
   [wikiModal, performanceModal].forEach(function (modal) {

@@ -23,8 +23,31 @@
     return (TRANSLATIONS[lang] || TRANSLATIONS.en).notes;
   }
   function label(i) { return words().slideLabel.replace('{number}', i + 1).replace('{total}', active.length); }
+  var automatic = true;
+  try { automatic = localStorage.getItem('notes-autoplay') !== 'off'; } catch (_) {}
+  var preference = document.querySelector('#notes-autoplay');
+  if (preference) {
+    const label = preference.parentElement;
+    const sheet = document.querySelector('#theme-toggle-wrap');
+    if (sheet) {
+      const mobile = window.matchMedia('(max-width: 767px)');
+      function placePreference() {
+        if (mobile.matches) sheet.closest('.controls-section').append(label);
+        else frame.after(label);
+      }
+      placePreference();
+      if (mobile.addEventListener) mobile.addEventListener('change', placePreference);
+    }
+    label.hidden = lightweight || !!(motion && motion.matches);
+    preference.checked = automatic;
+    preference.addEventListener('change', function () {
+      automatic = preference.checked;
+      try { localStorage.setItem('notes-autoplay', automatic ? 'on' : 'off'); } catch (_) {}
+      if (automatic) run(); else stop();
+    });
+  }
   function allowed() {
-    return active.length > 1 && visible && !document.hidden && !focused && !touching && hoveredSlide !== active[index] &&
+    return automatic && active.length > 1 && visible && !document.hidden && !focused && !touching && hoveredSlide !== active[index] &&
       !document.documentElement.classList.contains('page-scroll-locked') && !lightweight && !(motion && motion.matches);
   }
   function progress(value, duration) {
@@ -59,7 +82,10 @@
       button.style.setProperty('--note-progress-time', '0ms');
       button.style.setProperty('--note-progress', '0');
     });
-    if (manual) status.textContent = label(index);
+    if (manual) {
+      var title = active[index].querySelector('[data-note-title]');
+      status.textContent = label(index) + (title ? ' · ' + title.textContent : '');
+    }
     // Commit the reset before starting the CSS-only progress transition.
     if (buttons[index]) void buttons[index].offsetWidth;
     run();
@@ -72,7 +98,12 @@
     frame.hidden = !selected.length;
     var changed = selected.length !== active.length || selected.some(function (slide, i) { return slide !== active[i]; });
     if (changed) {
-      stop(); active = selected; index = 0;
+      var current = active[index];
+      stop(); active = selected; index = Math.max(0, active.indexOf(current));
+      if (!current && window.location && window.location.hash === '#notes') {
+        var key = new URLSearchParams(window.location.search).get('note');
+        if (key) index = Math.max(0, active.findIndex(function (slide) { return slide.dataset.noteKey === key; }));
+      }
       slides.forEach(function (slide) { slide.hidden = active.indexOf(slide) < 0; });
       dots.textContent = ''; buttons = [];
       active.forEach(function (_, i) {
@@ -86,7 +117,8 @@
         dots.appendChild(button); buttons.push(button);
       });
       controls.hidden = active.length < 2;
-      move(0, false);
+      if (preference) preference.parentElement.hidden = controls.hidden || lightweight || !!(motion && motion.matches);
+      move(index, false);
     }
     buttons.forEach(function (button, i) { button.setAttribute('aria-label', label(i)); });
     previous.setAttribute('aria-label', words().previousSlide);
@@ -139,7 +171,11 @@
     observer = new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; if (visible) { refresh(); run(); } else stop(); }, {threshold:0.2});
     observer.observe(frame);
   } else visible = true;
-  if (motion && motion.addEventListener) motion.addEventListener('change', function () { stop(); run(); });
+  if (motion && motion.addEventListener) motion.addEventListener('change', function () {
+    if (preference) preference.parentElement.hidden = controls.hidden || lightweight || motion.matches;
+    stop();
+    run();
+  });
   document.addEventListener('visibilitychange', function () { stop(); if (!document.hidden) { refresh(); run(); } });
   window.addEventListener('pagehide', function () { stop(); if (observer) observer.disconnect(); });
   window.addEventListener('pageshow', function () { refresh(); if (observer) observer.observe(frame); run(); });

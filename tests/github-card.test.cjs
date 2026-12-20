@@ -21,7 +21,7 @@ function harness(fetchResult) {
     return value;
   }
   const wrap = node(), link = node('a');
-  wrap.querySelector = () => link;
+  wrap.querySelector = selector => selector === '.github-activity' ? null : link;
   const media = {};
   const window = {
     matchMedia: query => media[query] ||= {matches: query.includes('hover'), addEventListener(_key, cb) {this.change = cb;}},

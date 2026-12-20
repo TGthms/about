@@ -53,6 +53,15 @@ function applyProjectUrls(host, cardOnly) {
 
     if (single) {
       var url = preferred === HOST_GITHUB ? urlGh : urlCf;
+      if (!cardOnly && card.id === 'project-usa-gallery' && window.GALLERY_PHOTOS) {
+        const pelican = document.querySelector('.pelican');
+        const photograph = window.GALLERY_PHOTOS.find(item => item.file === 'goldengatebridgewithapelican.jpeg');
+        if (pelican && photograph && url) {
+          pelican.href = url + '?photo=' + encodeURIComponent(photograph.file);
+          pelican.target = '_blank';
+          pelican.rel = 'noopener noreferrer';
+        }
+      }
       var photo = card.getAttribute("data-gallery-photo");
       if (url && photo) url += (url.indexOf("?") < 0 ? "?" : "&") + "photo=" + encodeURIComponent(photo);
       if (url) single.setAttribute("href", url);

@@ -33,7 +33,7 @@ def refresh(public):
             continue
         head = re.sub(canonical + local, lambda m: m[1] + canonical_url(m[2]), head)
         head = re.sub(share + local, lambda m: m[1] + STABLE_ORIGIN + m[2], head)
-        prefix = '../' * (len(page.relative_to(public).parts) - 1)
+        prefix = '/' if page.name == '404.html' else '../' * (len(page.relative_to(public).parts) - 1)
         head = re.sub(r'(<link rel="(?:icon|apple-touch-icon)" href=")(?:https://(?:timgong\.me|t-g\.pages\.dev))?/',
                       lambda m: m[1] + prefix, head)
         after = head + sep + body

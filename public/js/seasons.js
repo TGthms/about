@@ -239,7 +239,7 @@
   }
 
   function openStage() {
-    if (lightweight || stage.open || stageSkipped === current.target || !pack() || typeof stage.showModal !== "function") return;
+    if (motion.matches || lightweight || stage.open || stageSkipped === current.target || !pack() || typeof stage.showModal !== "function") return;
     var busy = Array.prototype.some.call(document.querySelectorAll('[aria-modal="true"], dialog[open]'), function (el) {
       return el !== stage && !el.hidden && el.getClientRects().length;
     });
@@ -395,9 +395,11 @@
     if (Number.isFinite(delay)) timer = window.setTimeout(tick, Math.max(20, delay));
   }
 
+  var dismiss = stage.querySelector && stage.querySelector(".stage-dismiss");
+  if (dismiss) dismiss.addEventListener("click", minimizeStage);
   stage.addEventListener("cancel", function (event) { event.preventDefault(); minimizeStage(); });
   document.addEventListener("keydown", function (event) {
-    if (stage.open && event.key === "Tab") { event.preventDefault(); stage.focus({ preventScroll: true }); return; }
+    if (stage.open && event.key === "Tab") { event.preventDefault(); (dismiss || stage).focus({ preventScroll: true }); return; }
     if (stage.open && event.key === "Escape") { event.preventDefault(); minimizeStage(); return; }
     if (event.key === "Escape" && current.phase === "greeting" && (effect || scripts.fireworks)) {
       dismissed = current.target;

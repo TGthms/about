@@ -160,8 +160,8 @@ test('reduced-motion countdown remains accurate after background throttling and 
   h.document.hidden=false;h.advance(new Date(2026,11,31,23,59,58));
   assert.equal(h.nodes['season-minutes'].textContent,'00');assert.equal(h.nodes['season-seconds'].textContent,'02');
   h.advance(new Date(2027,0,1));
-  assert.equal(h.nodes['season-stage-number'].textContent,'00');assert.equal(h.nodes['season-countdown'].hidden,true);
-  h.fireTimer(0);assert.equal(h.nodes['season-stage'].open,false);assert.equal(h.locks,0);
+  assert.equal(h.nodes['season-countdown'].hidden,false);
+  assert.equal(h.nodes['season-stage'].open,false);assert.equal(h.locks,0);
   assert.notEqual(h.document.activeElement,h.nodes['hero-name']);
   assert.equal(h.nodes['hero-name'].getAttribute('tabindex'),null);
   assert.equal(h.scrolls,0);
@@ -203,7 +203,7 @@ test('New Year arrivals get five seconds of fireworks throughout the day and on 
 });
 
 test('standard, in-page, and immersive countdowns change exactly at 60 and 10 seconds',async()=>{
-  const h=harness(new Date(2026,11,31,23,58,59),{reduced:true});await h.loadContent();
+  const h=harness(new Date(2026,11,31,23,58,59));await h.loadContent();
   assert.equal(h.nodes['season-stage'].open,false);
   assert.equal(h.nodes['season-countdown'].classList.contains('is-expanded'),false);
   h.advance(new Date(2026,11,31,23,59));
@@ -226,7 +226,7 @@ test('standard, in-page, and immersive countdowns change exactly at 60 and 10 se
 });
 
 test('the final ten seconds wait for other dialogs and release scroll and focus resources on departure',async()=>{
-  const h=harness(new Date(2026,11,31,23,59,50),{reduced:true});
+  const h=harness(new Date(2026,11,31,23,59,50));
   h.busy.push({hidden:false,getClientRects:()=>[{}]});await h.loadContent();
   assert.equal(h.nodes['season-stage'].open,false);
   h.busy.length=0;h.advance(new Date(2026,11,31,23,59,51));assert.equal(h.nodes['season-stage'].open,true);
@@ -240,7 +240,7 @@ test('the New Year photograph decodes before midnight, crossfades, and releases 
   h.advance(new Date(2026,11,31,23,59,50));
   h.advance(new Date(2027,0,1));assert.equal(front.classList.contains('is-active'),true);
   assert.equal(h.photo.src,'assets/main-modern.webp');
-  h.fireTimer(0); // Finish the reduced-motion dialog.
+  assert.equal(h.nodes['season-stage'].open,false);
   h.fireTimer(0); // Decode-safe photo replacement.
   assert.equal(h.photo.src,'assets/seasonal/new-year.webp');assert.equal(front.removed,true);
 });

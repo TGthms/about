@@ -1,4 +1,4 @@
-/* CJK fonts load on language selection in language.js, without blocking the
+/* Chinese and Japanese fonts load on language selection in language.js, without blocking the
    English homepage on a second stylesheet request. All use font-display: swap. */
 
 /* Personal homepage: open layouts, quiet rules, and readable content. */
@@ -807,7 +807,7 @@ html[data-theme="dark"] .home-page .hero__backdrop::after { opacity: 1; }
   padding-bottom: max(clamp(52px, 9vh, 112px), calc(36px + env(safe-area-inset-bottom)));
 }
 .home-page .hero__intro { max-width: 660px; }
-.home-page .hero__eyebrow { color: var(--ink); opacity: .85; }
+.home-page .hero__eyebrow { color: var(--ink); }
 .home-page .hero__name,
 .home-page .hero__note { text-shadow: 0 1px 22px color-mix(in srgb, var(--bg) 36%, transparent); }
 .home-page .hero__index {
@@ -972,6 +972,10 @@ a.site-timeline__version:hover { color: var(--accent-text); text-decoration: und
 .site-timeline__content::before { content: ""; position: absolute; top: 7px; left: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--mute); }
 .site-timeline__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 7px; color: var(--mute); font-size: .75rem; }
 .site-timeline__current { padding: 2px 7px; border-radius: 5px; color: var(--accent-text); background: var(--accent-soft); }
+.site-timeline__image {
+  display:block; width:100%; height:auto; margin-top:14px;
+  border:1px solid var(--rule); border-radius:8px;
+}
 .site-timeline__content h4 { margin: 0 0 6px; font-size: .9375rem; font-weight: 600; line-height: 1.5; }
 .site-timeline__content p { margin: 0; font-size: .875rem; line-height: 1.7; color: var(--mute); }
 .site-history-source { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-size: .875rem; }
@@ -1330,3 +1334,99 @@ html .home-page .project-host--section .host-option {
 .feature-load-status { color: var(--mute); font-size: .8125rem; margin-top: 6px; }
 .feature-load-status:empty { margin: 0; }
 #rally-open[aria-busy], #site-history-open[aria-busy] { cursor: progress; }
+
+/* Photography and project artwork */
+html[data-theme="dark"] .home-page .hero__backdrop::after {
+  background: linear-gradient(to bottom,#12172088,transparent 30%), radial-gradient(ellipse at 10% 65%,#10182070,transparent 68%),linear-gradient(to top,#141719d6,transparent 55%);
+}
+.home-page [data-project="kit"] .featured-card__visual img {object-fit:contain;}
+.home-page [data-project="kit"] .featured-card__visual {background:#071327;}
+.home-page .notes-rotate input {
+  appearance:none; margin:0; width:30px; height:18px; border-radius:12px; padding:3px;
+  background:color-mix(in srgb,var(--mute) 55%,transparent);cursor:pointer;
+}
+.home-page .notes-rotate input::before {content:"";display:block;width:12px;height:12px;border-radius:50%;background:white;}
+.home-page .notes-rotate input:checked {background:var(--accent-text);}
+.home-page .notes-rotate input:checked::before {transform:translateX(12px);background:var(--bg);}
+.home-page .notes-rotate input:focus-visible {outline:2px solid var(--accent-text);outline-offset:3px;}
+@media(prefers-reduced-motion:no-preference){.home-page .notes-rotate input::before {transition:transform .2s ease;}}
+@media(forced-colors:active){.home-page .notes-rotate input {appearance:auto;}}
+.home-page .notes-rotate {width:fit-content;margin-inline:auto;cursor:pointer;}
+@media (max-width:767px) {
+  .home-page .notes-rotate {font-size:.9rem;justify-content:space-between;width:100%;padding-inline:12px;color:var(--ink);}
+  .home-page .notes-rotate input {order:1;flex-shrink:0;}
+  .home-page .notes-entrance__main {gap:8px;}
+}
+@media (max-width:320px) {
+  .home-page .site-nav {display:grid; grid-template-columns:1fr 1fr; text-align:center;}
+  .home-page .site-nav a {min-height:36px;justify-content:center;}
+}
+.host-help { max-width: 22ch; padding: 8px 12px; font-size:.84rem; color:var(--mute); white-space:normal; }
+.pelican { position:absolute; z-index:4; bottom:2%; left:61%; width:10%; height:23%; min-width:44px; }
+.pelican span { position:absolute; right:0; bottom:100%; width:max-content; max-width:70vw; opacity:0; pointer-events:none; padding:10px 14px; background:var(--ink); color:var(--bg); border-radius:9px; font-size:.875rem; }
+.pelican:is(:hover,:focus-visible) span { opacity:1; }
+[data-occasion] .pelican, [data-lightweight] .pelican { display:none; }
+@media (max-width:600px) { .pelican { left:auto;right:3%;bottom:4%;width:19%;height:18%; } }
+.home-page .featured-stack > .hub-row { flex-wrap:wrap; }
+.home-page .hub-row .featured-card__content { min-width:0; flex:1 1 28rem; }
+.notes-spotlight__summary {display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4;overflow:hidden;}
+.notes-rotate { display:flex; align-items:center; justify-content:center; gap:8px; font-size:.875rem; color:var(--mute); min-height:44px; }
+.notes-rotate[hidden] {display:none;}
+@media(max-width:767px){
+  .notes-spotlight__summary {-webkit-line-clamp:3;}
+  .home-page .interest-card, .home-page .interest-card.is-settled:hover {grid-template-columns:1fr;gap:10px;}
+  .home-page .interest-card > * {grid-column:1!important;}
+  .home-page .interest-card__desc {font-size:.95rem;}
+  .home-page .site-nav {gap:9px;}
+  .home-page .top-bar__inner {gap:10px;}
+  .home-page .hub-row .featured-card__content {flex:auto;}
+}
+@media(max-width:430px){
+  .home-page .top-bar__inner {flex-wrap:wrap;row-gap:0;}
+  .home-page .site-nav {flex-wrap:wrap;justify-content:space-between;white-space:normal;}
+  .home-page .site-nav a {font-size:.8rem;}
+}
+@media(max-width:370px){
+  .home-page .site-nav {order:3;width:100%;gap:3px;}
+  .notes-entrance__main {flex-wrap:wrap;gap:0 8px;}
+}
+html[data-lightweight] .notes-spotlight__image {display:none;}
+html[data-lightweight] .notes-spotlight {grid-template-columns:1fr;}
+html[data-lightweight] .notes-spotlight__summary {-webkit-line-clamp:2;}
+html[data-lightweight] .notes-spotlight__title {font-size:1.15rem;}
+html[data-lightweight] .notes-spotlight__copy {gap:6px;padding:10px;}
+html[data-lightweight] .notes-carousel__dots {display:none;}
+html[data-lightweight] .rally-instructions {display:none;}
+@media(max-height:340px) {
+  html[data-lightweight] .rally-court {max-height:28vh;width:auto;max-width:100%;margin:auto;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .pelican span {transition:opacity .25s;}
+  .project-in-view .featured-card__visual::after {content:"";position:absolute;inset:0;pointer-events:none;}
+  [data-project="kit"].project-in-view .featured-card__visual::after {background:linear-gradient(112deg,transparent 40%,#cde9ff35 50%,transparent 60%); background-size:300% 100%;animation:kit-light 2.2s ease-in-out both;}
+  [data-project="signal-lab"].project-in-view .featured-card__visual::after {inset:31% 5% 31% 53%;border-radius:10px;background:linear-gradient(90deg,transparent 44%,#bafd9044 50%,transparent 56%);background-size:250% 100%; animation:kit-light 2s ease-in-out both;}
+  [data-project="duskline"].project-in-view .featured-card__visual::after {background:linear-gradient(#050d33cc,transparent 66%);animation:dusk-light 3.2s ease-out both;}
+  @keyframes kit-light {from{background-position:100% 0}to{background-position:0 0}}
+  @keyframes dusk-light {from{opacity:.95}to{opacity:0}}
+}
+
+
+.github-activity, .github-activity[hidden] {display:none;}
+@media (hover:none) {
+  .github-activity:not([hidden]) { display:block; color:var(--accent-text); background:none; border:none; font:inherit; font-size:.875rem; padding:10px; min-height:44px; }
+}
+.home-page .duolingo-card {justify-content:space-between;}
+.home-page .duolingo-card__body {max-width:none;}
+@media (min-width:768px) {
+  .home-page .duolingo-card {padding-block:16px;}
+  .home-page .link-grid__full {max-width:44rem; width:100%; justify-self:center;}
+}
+.gallery-caption {pointer-events:none;position:absolute;z-index:4;left:14px;bottom:60px;max-width:80%;padding:7px 12px;background:#10151ada;color:white;border-radius:6px;font-size:.875rem;}
+.now-line {margin:14px 0 20px; font:italic 1.05rem/1.6 var(--font-display);color:var(--mute);}
+@media(max-width:260px) { .home-page .site-nav a { font-size:.72rem; } }
+
+.spotlight-language {font-size:.8rem;color:var(--mute);}
+@media (prefers-reduced-motion: no-preference) {
+  .home-page .gallery-caption:not([hidden]) {animation:caption-entry .5s ease-out;}
+  @keyframes caption-entry {from {opacity:0;} to {opacity:1;}}
+}

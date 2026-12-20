@@ -12,7 +12,7 @@ function content() {
 test('site milestones have stable chronological version labels and complete translations', () => {
   const data = content();
   assert.equal(data.currentVersion, data.milestones.length);
-  assert.equal(data.currentVersion, 17);
+  assert.equal(data.currentVersion, 18);
   const languages = ['en', 'es', 'zh', 'zh-Hant', 'ja', 'ko'];
   const keys = Object.keys(data.copy.en);
   for (const lang of languages) {
@@ -56,6 +56,7 @@ function harness() {
     addEventListener(key, handler) { handlers[key] = handler; },
   };
   const context = { document, window: {}, lockPageScroll: () => locks++, unlockPageScroll: () => locks--, setBackgroundInert: (_modal, on) => inertCalls.push(on) };
+  vm.runInNewContext(fs.readFileSync('public/js/preferences.js','utf8').split('/**')[0],context);
   vm.runInNewContext(fs.readFileSync('public/js/i18n/data.js', 'utf8') + fs.readFileSync('public/js/site-history-content.js', 'utf8') + fs.readFileSync('public/js/site-history.js', 'utf8'), context);
   return { opener, modal, body, close, panel, handlers, document, inertCalls, locks: () => locks };
 }
@@ -68,7 +69,7 @@ test('site dialog renders newest first, avoids duplicate locks, and traps keyboa
   assert.equal(h.body.scrollTop, 0);
   assert.equal(h.document.activeElement, h.close);
   const timeline = h.body.children.find(x => x.className === 'site-timeline');
-  assert.equal(timeline.children[0].children[0].textContent, 'v17');
+  assert.equal(timeline.children[0].children[0].textContent, 'v18');
   assert.equal(timeline.children.at(-1).children[0].textContent, 'v1');
   h.handlers.keydown({ key: 'Tab', shiftKey: true, preventDefault() {} });
   const source = h.body.children.at(-1);

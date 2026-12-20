@@ -1,5 +1,6 @@
 // Separate, unpublished parity workspace. No GitHub or publication credentials.
 import defaults from '../notes-manager/vendor/og-studio/defaults.json' with {type:'json'};
+import schema from '../notes-manager/schema.json' with {type:'json'};
 export class Problem extends Error {
   constructor(message,status=400,details={}){super(message);this.status=status;this.details=details;}
 }
@@ -7,6 +8,7 @@ const clone=value=>JSON.parse(JSON.stringify(value));
 const stamp=()=>new Date().toISOString();
 const id=()=>crypto.randomUUID().replaceAll('-','');
 const MAX_DOCUMENT=1024*1024,MAX_MEDIA=20*1024*1024,MAX_WORKSPACE=200*1024*1024,CHUNK=256*1024;
+const noteLanguages=new Set(schema.fields.find(field=>field.name==='language').options.values.map(option=>option.name));
 export const mediaKinds={photographs:['images',['jpg','jpeg','png','webp']],videos:['videos',['mp4','webm']],audio:['audio',['mp3','m4a','ogg','wav']],downloads:['downloads',['pdf','zip','txt','csv','json']]};
 export function notePath(value){if(typeof value!=='string'||!/^notes\/[a-zA-Z0-9_-]+\.json$/.test(value))throw new Problem('Choose a valid note.');return value;}
 export function mediaPath(value){if(typeof value!=='string'||!/^\/media\/(images|videos|audio|downloads)\/[a-zA-Z0-9_.-]+$/.test(value)||value.includes('..'))throw new Problem('Choose a valid upload.');return value;}
@@ -44,7 +46,13 @@ export class Store {
   row(path){const row=this.rows('SELECT * FROM notes WHERE path=?',notePath(path))[0];if(!row)throw new Problem('This note is unavailable.',404);return row;}
   library(){return this.rows('SELECT path,doc FROM notes ORDER BY updated DESC').map(row=>{const doc=JSON.parse(row.doc);return{path:row.path,title:title(doc),date:doc.date||'',status:'Draft',categories:Array.isArray(doc.categories)?doc.categories:[],search:JSON.stringify(doc).slice(0,12000)};});}
   get(path,client){const row=this.row(path);const recovery=client?this.rows('SELECT value FROM recovery WHERE note=? AND client=?',path,client)[0]:null;return{path,document:JSON.parse(row.doc),etag:row.etag,status:'Draft',recovery:recovery?JSON.parse(recovery.value):null,baseline:null,local_changes:false,design_etags:{}};}
-  create(input={}){return this.atomic(()=>{const value=input.document?document(input.document):{title:String(input.title||''),body:'',blocks:[],translations:[],date:input.date||stamp().slice(0,10),language:'en',editor_version:2};const key=id().slice(0,12),path=notePath('notes/'+key+'.json');if(input.document)this.forkDesigns(value);value.slug=String(value.slug||'note')+'-'+key;value.published=false;value.highlight??=true;this.sql.exec('INSERT INTO notes VALUES(?,?,?,?,?)',path,JSON.stringify(value),id(),stamp(),stamp());return this.get(path);});}
+  create(input={}){return this.atomic(()=>{
+    const language=input.language??'en';
+    if(!input.document&&!noteLanguages.has(language))throw new Problem('Choose an available main language.');
+    const value=input.document?document(input.document):{title:String(input.title||''),body:'',blocks:[],translations:[],date:input.date||stamp().slice(0,10),language,editor_version:2};
+    const key=id().slice(0,12),path=notePath('notes/'+key+'.json');if(input.document)this.forkDesigns(value);value.slug=String(value.slug||'note')+'-'+key;value.published=false;value.highlight??=true;
+    this.sql.exec('INSERT INTO notes VALUES(?,?,?,?,?)',path,JSON.stringify(value),id(),stamp(),stamp());return this.get(path);
+  });}
   save({path,document:value,etag}){value=document(value);return this.atomic(()=>{const row=this.row(path);if(row.etag!==etag)throw new Problem('Another device saved a newer version.',409,{conflict:{path,local:value,online:JSON.parse(row.doc),etag:row.etag}});if(value.slug!==JSON.parse(row.doc).slug)throw new Problem('Article addresses stay fixed when editing a note.');for(const item of this.rows('SELECT client,value FROM recovery WHERE note=?',path))if(JSON.stringify(JSON.parse(item.value).document)===JSON.stringify(value))this.sql.exec('DELETE FROM recovery WHERE note=? AND client=?',path,item.client);if(row.doc===JSON.stringify(value))return{etag:row.etag,status:'Draft',saved:row.updated};this.sql.exec('INSERT INTO history VALUES(?,?,?,?)',path,id(),row.doc,stamp());this.sql.exec('DELETE FROM history WHERE note=? AND id NOT IN (SELECT id FROM history WHERE note=? ORDER BY created DESC,rowid DESC LIMIT 50)',path,path);const next=id();this.sql.exec('UPDATE notes SET doc=?,etag=?,updated=? WHERE path=?',JSON.stringify(value),next,stamp(),path);return{etag:next,status:'Draft',saved:stamp()};});}
   recover({path,document:value,etag,client='legacy',discard=false}){this.row(path);if(typeof client!=='string'||!/^[\w-]{1,80}$/.test(client))throw new Problem('Invalid editing session.');if(discard)this.sql.exec('DELETE FROM recovery WHERE note=? AND client=?',path,client);else{value=document(value);this.sql.exec('INSERT OR REPLACE INTO recovery VALUES(?,?,?,?)',path,client,JSON.stringify({document:value,etag,client,updated:stamp()}),stamp());}return{saved:true};}
   history(path){this.row(path);const recoveries=this.rows('SELECT value,updated FROM recovery WHERE note=? ORDER BY updated DESC',path).map(row=>({document:JSON.parse(row.value).document,time:row.updated,kind:'Recovered browser session'}));return recoveries.concat(this.rows('SELECT doc,created FROM history WHERE note=? ORDER BY created DESC,rowid DESC',path).map(row=>({document:JSON.parse(row.doc),time:row.created,kind:'Before cloud save'})));}

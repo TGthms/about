@@ -154,6 +154,12 @@
     var anchor = e.target.closest && e.target.closest('a[href^="#"]');
     if (!anchor || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var id = anchor.getAttribute("href");
+    if (id === "#interest-erhu" && window.openErhuPerformance) {
+      e.preventDefault();
+      anchor.focus({preventScroll:true});
+      window.openErhuPerformance(anchor);
+      return;
+    }
     if (!id || id === "#" || id === "#wechat") return;
     var target;
     try {

@@ -20,11 +20,12 @@
     var lang = root.getAttribute("data-language") || "en";
     var words = (TRANSLATIONS[lang] || TRANSLATIONS.en).notes;
     var count = state.count.toLocaleString(lang);
+    var visibleCount = state.count && !(button.hasAttribute && button.hasAttribute('data-hide-count'));
     button.lang = status.lang = lang;
     button.setAttribute("aria-label", words.like);
     button.setAttribute("aria-pressed", String(state.liked));
-    label.textContent = state.count ? count : words.like;
-    countLabel.textContent = state.count ? words[state.count === 1 ? "likeCountOne" : "likeCount"].replace("{count}", count) : "";
+    label.textContent = visibleCount ? count : words.like;
+    countLabel.textContent = visibleCount ? words[state.count === 1 ? "likeCountOne" : "likeCount"].replace("{count}", count) : "";
     status.textContent = message ? words[message] : "";
   }
 

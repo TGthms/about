@@ -17,7 +17,7 @@ import {tags} from '@lezer/highlight';
 import {undo as undoCode,redo as redoCode,selectAll as selectAllCode} from '@codemirror/commands';
 import {icon,setIcon} from './icons.js';
 import {contextMenu,closeContextMenu} from './context-menu.js';
-import {copy,getAt,setAt,moveItem,fieldSpec,emptyValue,newBlock,needsSource} from './model.js';
+import {copy,getAt,setAt,moveItem,makeMainLanguage,fieldSpec,emptyValue,newBlock,needsSource} from './model.js';
 
 const onlineTest=document.documentElement.dataset.workspace==='online-test';
 const savedLabel=()=>onlineTest?'Saved in private test workspace':'Saved on this Mac';
@@ -195,11 +195,52 @@ async function openNote(path, force=false){
 }
 $('#restore-recovery').onclick=()=>{state.doc=copy(state.recovery.document);state.doc.slug=state.opened.document.slug;state.recovery=null;state.blocked=false;$('#recovery').hidden=true;renderDocument();changed();};
 $('#discard-recovery').onclick=async()=>{try{const client=state.recovery?.client||'legacy';await api('/api/recovery',{path:state.opened.path,discard:true,client});store.remove(storagePrefix()+client);state.recovery=null;state.blocked=false;$('#recovery').hidden=true;$('#save-status').textContent=savedLabel();}catch(e){errorNotice(e);}};
+function localToday(){
+  const now=new Date();
+  return [now.getFullYear(),now.getMonth()+1,now.getDate()].map((part,index)=>String(part).padStart(index?2:4,'0')).join('-');
+}
+function dateInput(value=''){
+  return el('input',{type:'date',value,min:'0001-01-01',max:'9999-12-31'});
+}
+function languageSelect(label, codes=Object.keys(languages)){
+  return el('select',{'aria-label':label},codes.map(code=>el('option',{value:code,text:languages[code]})));
+}
 function createNote(){
   const input=el('input',{placeholder:'Title (you can leave this empty)',maxLength:160,'aria-label':'Title'});
-  const today=new Date(),date=el('input',{type:'date',value:[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-'),'aria-label':'Date'});
-  const submit=button('Start writing',async()=>{try{if(state.doc&&!(await save()))return;const created=await api('/api/create',{title:input.value,date:date.value});closeModal();await refreshLibrary();await openNote(created.path,true);}catch(e){errorNotice(e);}},'primary');
-  modal('A new note',[el('p',{text:'Start privately. You can add photographs, recordings, and other content as you write.'}),input,el('p'),date,el('div',{class:'dialog-actions'},[submit])]);input.focus();
+  const language=languageSelect('Main language');language.id='new-note-language';
+  const preferred=store.get('notes:main-language');language.value=Object.hasOwn(languages,preferred)?preferred:'en';
+  const languageField=el('div',{class:'field'},[el('label',{class:'field-label',htmlFor:language.id,text:'Main language'}),language]);
+  const date=dateInput();date.id='new-note-date';date.setAttribute('aria-describedby','new-note-date-help');
+  const dateField=el('div',{class:'field'},[
+    el('label',{class:'field-label',htmlFor:date.id,text:'Note date (optional)'}),
+    el('p',{class:'help',id:'new-note-date-help',text:'Leave blank to use today’s date.'}),date
+  ]);
+  const review=el('input',{type:'checkbox'});
+  const reviewLabel=el('label',{},[review,el('span',{text:' Start with a year in review (English)'})]);
+  language.addEventListener('change',()=>{ reviewLabel.hidden=language.value!=='en'; });
+  reviewLabel.hidden=language.value!=='en';
+  const submit=button('Start writing',async()=>{
+    if(!date.reportValidity())return;
+    try{
+      if(state.doc&&!(await save()))return;
+      const noteDate=date.value||localToday();
+      const create={title:input.value,date:noteDate,language:language.value};
+      if(review.checked&&language.value==='en'){
+        const year=noteDate.slice(0,4);
+        const titles=state.items.filter(item=>item.status==='Published'&&item.date.startsWith(year)&&!item.birthday);
+        const entries=titles.map(item=>el('li',{text:item.title}).outerHTML).join('');
+        create.title ||= year+' in review';
+        create.document={title:create.title,date:noteDate,language:'en',editor_version:2,
+          body:'<h2>Looking back</h2><p></p><h2>What I wrote</h2>'+(entries?'<ul>'+entries+'</ul>':'<p></p>')+
+            '<h2>Places and photographs</h2><p></p><h2>What I learned</h2><p></p>',
+          categories:['Life'],blocks:[],translations:[],highlight:true};
+      }
+      const created=await api('/api/create',create);
+      store.set('notes:main-language',language.value);
+      closeModal();await refreshLibrary();await openNote(created.path,true);
+    }catch(e){errorNotice(e);}
+  },'primary');
+  modal('A new note',[el('p',{text:'Start privately. You can add photographs, recordings, and other content as you write.'}),el('div',{class:'field'},[input]),languageField,dateField,reviewLabel,el('div',{class:'dialog-actions'},[submit])]);input.focus();
 }
 
 function destroyEditors(){for(const editor of state.editors)editor.destroy();state.editors=[];}
@@ -307,7 +348,7 @@ function renderDocument(){
     else content.append(el('p',{class:'help',text:'This existing content is preserved unchanged. Its result appears in the preview.'}));
     card.append(head,content);parent.append(card);
   });
-  const choices=[el('option',{value:'-1',text:languages[state.doc.language]+' · original'})];
+  const choices=[el('option',{value:'-1',text:languages[state.doc.language]+' · main'})];
   (state.doc.translations||[]).forEach((v,i)=>choices.push(el('option',{value:String(i),text:(languages[v.language]||v.language)+(v.published?'':' · draft')})));
   $('#language-version').replaceChildren(...choices);$('#language-version').value=String(state.version);wordCount();
 }
@@ -337,6 +378,45 @@ function versionPanel(value){
   return root;
 }
 
+function categoryTranslations(card, index) {
+  const name = card.querySelector('input');
+  const details = el('details', {class:'category-translations'}, [
+    el('summary',{text:'Translate category name'}),
+    el('p',{class:'help',text:'These public labels apply wherever this category appears. The newest published wording for each language wins.'})
+  ]);
+  const inputs = Object.entries(languages).map(([code, label]) => {
+    const input = el('input', {maxLength:48, lang:code});
+    input.oninput = () => {
+      const key = state.doc.categories[index].trim();
+      if (!key) return;
+      const all = {...state.doc.category_names};
+      const labels = {...(Object.hasOwn(all,key) ? all[key] : {})};
+      if (input.value.trim()) labels[code] = input.value.trim();
+      else delete labels[code];
+      if (Object.keys(labels).length) update(['category_names'], {...all,[key]:labels});
+      else {
+        delete all[key];
+        update(['category_names'],all);
+      }
+    };
+    details.append(el('label', {}, [el('span',{text:label}), input]));
+    return input;
+  });
+  function refresh() {
+    const key = name.value.trim();
+    details.hidden = !key || /^(projects|learning|photography|life|birthday)$/i.test(key);
+    const all = state.doc.category_names || {};
+    const labels = Object.hasOwn(all,key) ? all[key] : {};
+    for (const input of inputs) {
+      input.placeholder = key;
+      input.value = labels[input.lang] || '';
+    }
+  }
+  name.addEventListener('input',refresh);
+  refresh();
+  card.append(details);
+}
+
 function renderField(parent,raw,base,override){
   const field=fieldSpec(raw,state.schema.components);if(field.hidden)return;
   const path=override||[...base,field.name],value=getAt(state.doc,path);
@@ -352,7 +432,9 @@ function renderField(parent,raw,base,override){
       const card=el('div',{class:'list-item'}),actions=el('div',{class:'list-item-top'});
       for(const [text,delta]of [['↑',-1],['↓',1]]){const b=button(text,()=>{moveItem(list,index,index+delta);update(path,list);draw();},'quiet');b.disabled=index+delta<0||index+delta>=list.length;actions.append(b);}
       actions.append(button('Remove',()=>{const removed=list.splice(index,1)[0];update(path,list);draw();toast('Item removed.',()=>{list.splice(index,0,removed);update(path,list);draw();});},'quiet'));card.append(actions);
-      renderField(card,{...field,name:String(index),label:(field.type==='object'?'Item ':'')+(index+1),list:false,description:''},[],[...path,index]);control.append(card);
+      renderField(card,{...field,name:String(index),label:(field.type==='object'?'Item ':'')+(index+1),list:false,description:''},[],[...path,index]);
+      if(field.name==='categories')categoryTranslations(card,index);
+      control.append(card);
     });const add=button('＋ Add '+(field.label||'item').replace(/\s*\(optional\)/,''),()=>{list.push(emptyValue({...field,list:false},state.schema.components));update(path,list);draw();},'list-add');
     add.disabled=Boolean(field.list.max&&list.length>=field.list.max);control.append(add);};draw();return;
   }
@@ -378,21 +460,34 @@ function renderField(parent,raw,base,override){
     };draw();return;
   }
   if(field.type==='boolean'){
-    wrapper.classList.add('toggle');const id='switch-'+crypto.randomUUID(),input=el('input',{type:'checkbox',role:'switch',id,checked:(value??field.default)===true,'aria-label':field.label||field.name,onchange:e=>{update(path,e.target.checked);if(['birthday','highlight'].includes(field.name))settings();}});
+    wrapper.classList.add('toggle');const id='switch-'+crypto.randomUUID(),input=el('input',{type:'checkbox',role:'switch',id,checked:(value??field.default)===true,'aria-label':field.label||field.name,onchange:e=>{update(path,e.target.checked);if(['birthday','highlight','comments','likes','read_only'].includes(field.name))settings();}});
     const text=el('label',{htmlFor:id,class:'switch-copy'},[el('span',{class:'field-label',text:field.label||field.name})]);if(field.description)text.append(wrapper.querySelector('.help'));wrapper.replaceChildren(input,text);return;
   }
   let input;
   if(field.type==='select'){
     input=el('select',{'aria-label':field.label||field.name},(field.options?.values||[]).map(option=>typeof option==='string'?el('option',{value:option,text:option}):el('option',{value:option.name,text:option.label||option.name})));
     input.value=value??field.default??'';input.onchange=event=>{update(path,event.target.value);};
+  }else if(field.type==='date'){
+    input=dateInput(value??'');
+    const help=wrapper.querySelector('.help');
+    if(help){help.id='date-help-'+crypto.randomUUID();input.setAttribute('aria-describedby',help.id);}
+    const saveDate=date=>{if(date!==getAt(state.doc,path))update(path,date);};
+    input.onchange=()=>{if(input.value&&input.validity.valid)saveDate(input.value);};
+    input.onblur=()=>{
+      if(input.validity.badInput||!input.validity.valid)input.value=getAt(state.doc,path)??'';
+      else if(!input.value){input.value=localToday();saveDate(input.value);}
+    };
+    const today=button('Use today',()=>{input.value=localToday();saveDate(input.value);},'quiet');
+    label.htmlFor=input.id='field-'+crypto.randomUUID();
+    control.append(el('div',{class:'field-meta'},[input,today]));return;
   }else if(field.type==='code'){
     control.append(codeField(path,field.label||field.name));return;
   }else if(field.type==='text'){
     input=el('textarea',{value:value||'','aria-label':field.label||field.name,class:field.type==='code'?'code-input':'',spellcheck:field.type!=='code',oninput:event=>update(path,event.target.value)});
     if(field.type==='code')input.onkeydown=event=>{if(event.key==='Tab'){event.preventDefault();const start=input.selectionStart,end=input.selectionEnd;input.setRangeText('  ',start,end,'end');update(path,input.value);}};
   }else{
-    input=el('input',{type:field.type==='date'?'date':field.type==='number'?'number':'text',value:value??'',maxLength:field.options?.maxlength||524288,'aria-label':field.label||field.name,
-      oninput:event=>update(path,field.type==='number'?Number(event.target.value):event.target.value)});
+    input=el('input',{type:field.type==='number'?'number':'text',value:value??'',maxLength:field.options?.maxlength||524288,'aria-label':field.label||field.name,
+      oninput:event=>update(path,field.type==='number'&&event.target.value!==''?Number(event.target.value):event.target.value)});
     if(field.name==='language'&&getAt(state.doc,path.slice(0,-1))?.type==='code')input.onchange=()=>renderDocument();
   }
   label.htmlFor=input.id='field-'+crypto.randomUUID();input.required=Boolean(field.required);control.append(input);
@@ -418,14 +513,19 @@ function blockMenu(){
 }
 function settings(){
   if(!state.doc)return;const retained=$('#modal').open&&$('#modal-title').textContent==='Note settings',scroll=$('#modal').scrollTop,focus=document.activeElement?.getAttribute('aria-label');const root=el('div');
-  const groups=[['This note',['date','language','summary','categories','font']],['Images',['sharing_image','list_image']],['Homepage',['highlight']],['Birthday',['birthday','birthday_visibility']]];
+  const groups=[['This note',['date','summary','categories','font','layout','original_first']],['Images',['sharing_image','list_image']],['Homepage',['highlight','excerpt','current_line']],['Readers',['likes','hide_count','comments','read_only','comment_days']],['Birthday',['birthday','birthday_visibility']]];
   for(const [title,names]of groups){const section=el('section',{class:'settings-section'},[el('h3',{text:title})]);for(const name of names){
+    if(name==='hide_count'&&state.doc.likes===false)continue;
+    if(['read_only','comment_days'].includes(name)&&state.doc.comments===false)continue;
+    if(name==='comment_days'&&state.doc.read_only)continue;
     if(name==='birthday_visibility'&&!state.doc.birthday)continue;
     const spec=state.schema.fields.find(f=>f.name===name);renderField(section,spec,[]);
-  }if(title==='Images')section.append(el('div',{class:'cover-actions'},[button('Design a cover…',()=>openStudio('sharing_image')),button('Design on-site image…',()=>openStudio('list_image'),'quiet'),button('Adjust image framing…',imageFraming,'quiet')]));root.append(section);}
+  }if(title==='This note')section.append(button('Manage languages…',()=>manageLanguages(true)));
+    if(title==='Images')section.append(el('div',{class:'cover-actions'},[button('Design a cover…',()=>openStudio('sharing_image')),button('Design on-site image…',()=>openStudio('list_image'),'quiet'),button('Adjust image framing…',imageFraming,'quiet')]));root.append(section);}
   if(state.version>=0){const section=el('section',{class:'settings-section'},[el('h3',{text:'This translation'})]);
     renderField(section,{name:'published',label:'Include this language when publishing',type:'boolean',description:'This only takes effect when you explicitly publish the note.'},versionPath());
-    renderField(section,{name:'summary',label:'Short introduction',type:'text'},versionPath());root.prepend(section);}
+    renderField(section,{name:'summary',label:'Short introduction',type:'text'},versionPath());
+    renderField(section,state.schema.fields.find(field=>field.name==='excerpt'),versionPath());root.prepend(section);}
   const section=el('section',{class:'settings-section'},[el('h3',{text:'Article address'}),el('code',{text:'timgong.me/notes/'+state.doc.slug+'.html'}),el('p',{class:'help',text:'The address stays fixed when you edit the title.'})]);root.append(section);
   section.append(button('Make a private duplicate',()=>confirmDialog('Duplicate this note?','The new copy will be a draft with its own address. The current article stays unchanged.','Create draft copy',async()=>{
     const created=await api('/api/create',{document:state.doc});await openNote(created.path,true);
@@ -434,11 +534,54 @@ function settings(){
   modal('Note settings',[root]);
   if(retained){$('#modal').scrollTop=scroll;if(focus)$('#modal').querySelector('[aria-label="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});}
 }
-function addLanguage(){
-  const existing=new Set([state.doc.language,...(state.doc.translations||[]).map(t=>t.language)]),select=el('select',{'aria-label':'Translation language'},Object.entries(languages).filter(([code])=>!existing.has(code)).map(([code,label])=>el('option',{value:code,text:label})));
-  if(!select.options.length){toast('All six language versions already exist.');return;}
-  modal('Add a language version',[el('p',{text:'Translations are optional. A new version starts privately and is included in publication only when you enable it.'}),select,
-    el('div',{class:'dialog-actions'},[button('Add version',()=>{(state.doc.translations||=[]).push({language:select.value,title:'',summary:'',body:'',blocks:[],published:false});state.version=state.doc.translations.length-1;closeModal();renderDocument();changed();},'primary')])]);
+function manageLanguages(nested=false){
+  if(!state.doc)return;
+  if(state.blocked){toast('Choose your recovered or saved version first.');return;}
+  const doc=state.doc,versions=doc.translations||[],main=languageSelect('Main language');
+  main.value=doc.language;
+  const apply=button('Change main',()=>{
+    const code=main.value,name=languages[code],promoting=versions.some(version=>version.language===code);
+    const message=promoting
+      ? name+' will become the main version. The previous main version and its writing will be kept as a translation.'
+      : 'Use '+name+' as the language of the current main version. Its writing will stay the same.';
+    confirmDialog('Change main language?',message,'Change main language',()=>{
+      makeMainLanguage(doc,code);state.version=-1;
+      closeAllModals();renderDocument();changed();$('#language-version').focus();
+    });
+  });
+  apply.disabled=true;main.onchange=()=>{apply.disabled=main.value===doc.language;};
+  const mainSection=el('section',{class:'settings-section'},[el('h3',{text:'Main language'}),el('div',{class:'language-actions'},[main,apply])]);
+  const translations=el('section',{class:'settings-section'},[el('h3',{text:'Translations'}),
+    el('p',{text:'New translations start as private drafts. Open a translation and use Settings to include it when publishing.'})]);
+  for(const [index,version] of versions.entries()){
+    const name=languages[version.language]||version.language;
+    const heading='Delete '+name+' version?';
+    const remove=button('Delete…',()=>{
+      confirmDialog(heading,
+        'The translation will be removed from this draft. You can recover the previous draft from History. To remove a live translation from the website, publish your changes.',
+        'Delete version',async()=>{
+          if(!await save())throw new Error('Save the current draft before deleting a version.');
+          if(state.doc!==doc||!$('#modal').open||$('#modal-title').textContent!==heading)return;
+          versions.splice(index,1);
+          if(state.version===index)state.version=-1;
+          else if(state.version>index)state.version--;
+          closeAllModals();renderDocument();changed();$('#language-version').focus();
+          try{await save();toast('Translation deleted.');}catch(error){errorNotice(error);}
+        });
+    },'quiet');
+    remove.setAttribute('aria-label','Delete '+name+' version');
+    translations.append(el('div',{class:'language-row'},[el('div',{},[el('strong',{text:name}),el('small',{text:version.published?'Included when publishing':'Private draft'})]),remove]));
+  }
+  const available=Object.keys(languages).filter(code=>code!==doc.language&&!versions.some(version=>version.language===code));
+  if(available.length){
+    const select=languageSelect('Translation language',available);
+    const add=button('Add version',()=>{
+      (doc.translations||=[]).push({language:select.value,title:'',summary:'',body:'',blocks:[],published:false});state.version=doc.translations.length-1;
+      closeAllModals();renderDocument();changed();$('#language-version').focus();
+    });
+    translations.append(el('div',{class:'language-actions'},[select,add]));
+  }
+  modal('Manage languages',[mainSection,translations],false,nested);
 }
 
 function clearOpened(){
@@ -935,7 +1078,7 @@ $('#compare-published').onclick=reviewChanges;$('#workspace-backup').onclick=wor
 $('#settings').onclick=settings;$('#history').onclick=history;
 $('#save').onclick=()=>save().then(ok=>{if(ok)toast(onlineTest?'Saved in private test workspace.':'Saved on this Mac.');}).catch(errorNotice);
 $('#sync').onclick=()=>sync();$('#publish').onclick=()=>publicationDialog();
-$('#language-version').onchange=event=>{state.version=Number(event.target.value);renderDocument();requestPreview(true);};$('#add-language').onclick=addLanguage;
+$('#language-version').onchange=event=>{state.version=Number(event.target.value);renderDocument();requestPreview(true);};$('#manage-languages').onclick=()=>manageLanguages();
 $('#refresh-preview').onclick=()=>requestPreview(true);
 $('#preview').onload=()=>$('#preview').contentWindow?.postMessage({type:'notes-preview-restore',id:state.previewFrameId,position:state.previewRestore||0},'*');
 window.addEventListener('message',event=>{
@@ -992,6 +1135,6 @@ document.addEventListener('visibilitychange',()=>{if(!onlineTest)return;if(docum
 setupLayout({store,onPreview:()=>requestPreview(true)});
 boot();
 
-for(const [id,name,label]of [["new-note","add","New note"],["empty-new","draft","Write a note"],["media-library","image","Media library"],["trash","delete","Trash"],["sync","refresh","Sync drafts"],["workflow-help","info","How saving works"],["history","history","History"],["settings","settings","Settings"],["publish","publish","Publish…"],["note-more","more_horiz"],["modal-close","close"],["library-toggle","menu"],["library-close","close"],["add-language","add"],["refresh-preview","refresh"],["app-theme","dark_mode"]])setIcon($("#"+id),name,label);
+for(const [id,name,label]of [["new-note","add","New note"],["empty-new","draft","Write a note"],["media-library","image","Media library"],["trash","delete","Trash"],["sync","refresh","Sync drafts"],["workflow-help","info","How saving works"],["history","history","History"],["settings","settings","Settings"],["publish","publish","Publish…"],["note-more","more_horiz"],["modal-close","close"],["library-toggle","menu"],["library-close","close"],["refresh-preview","refresh"],["app-theme","dark_mode"]])setIcon($("#"+id),name,label);
 
 applyTheme();

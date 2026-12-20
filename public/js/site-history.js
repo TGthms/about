@@ -32,6 +32,12 @@
     });
   }
 
+  const archive = {
+    1: {height:302, en:'Centered sans-serif name on pale pink', es:'Nombre centrado en letra de palo seco sobre rosa claro', zh:'浅粉色背景上的居中无衬线名字', 'zh-Hant':'淡粉色背景上的置中無襯線名字', ja:'淡いピンクの背景に中央揃えの名前', ko:'연분홍색 배경에 가운데 정렬한 이름'},
+    2: {height:344, en:'Serif name beneath a terracotta welcome label', es:'Nombre con serifa bajo un saludo de color terracota', zh:'陶土色欢迎标签下的衬线体名字', 'zh-Hant':'陶土色歡迎標籤下的襯線體名字', ja:'テラコッタ色の挨拶とセリフ体の名前', ko:'테라코타색 인사말 아래 세리프체 이름'},
+    14: {height:276, en:'Golden Gate Bridge photograph behind the heading', es:'Fotografía del Golden Gate detrás del título', zh:'以金门大桥照片为背景的首页标题', 'zh-Hant':'以金門大橋相片為背景的首頁標題', ja:'ゴールデンゲートブリッジの写真を背景にした見出し', ko:'금문교 사진을 배경으로 한 제목'}
+  };
+
   function render(lang) {
     var copy = PERSONAL_HUB.copy[lang] || PERSONAL_HUB.copy.en;
     body.replaceChildren();
@@ -63,6 +69,17 @@
       meta.appendChild(date);
       if (current) meta.appendChild(node("span", "site-timeline__current", copy.now));
       content.append(meta, node("h4", "", words.title), node("p", "", words.description));
+      const capture = archive[milestone.version];
+      if (capture && !window.SiteRuntime?.lightweight) {
+        const image = node('img', 'site-timeline__image');
+        image.alt = capture[lang] || capture.en;
+        image.width = 840;
+        image.height = capture.height;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.src = 'assets/history/' + version + '.jpg';
+        content.appendChild(image);
+      }
       item.append(label, content);
       timeline.appendChild(item);
     });
@@ -72,9 +89,6 @@
     body.appendChild(source);
   }
 
-  function focusable() {
-    return Array.from(modal.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]'));
-  }
   function open() {
     if (isOpen || (modal.classList && modal.classList.contains("is-closing"))) return;
     render(language());
@@ -105,24 +119,7 @@
   });
   document.addEventListener("keydown", function (event) {
     if (!isOpen) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    var elements = focusable();
-    var first = elements[0], last = elements[elements.length - 1];
-    if (!elements.includes(document.activeElement)) {
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
-    } else if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    handleReadingDialogKey(event, modal, close);
   });
   if (window.MutationObserver) {
     new MutationObserver(function () {

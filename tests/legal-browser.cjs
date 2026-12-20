@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
     await staticPage.goto(`http://127.0.0.1:${port}/privacy.html`);
     const actual = await staticPage.locator('#legal-body').evaluate(body=>Array.from(body.querySelectorAll('section'),s=>({id:s.id,paragraphs:Array.from(s.querySelectorAll('p'),p=>p.textContent),table:s.querySelector('table')?.textContent.replace(/\s+/g,' ').trim()})));
     assert.deepEqual(actual.map(s=>({...s,table:undefined})),fallback.map(s=>({...s,table:undefined})));
-    assert.equal(await staticPage.locator('.legal-storage tbody tr').count(),5);
+    assert.equal(await staticPage.locator('.legal-storage tbody tr').count(),7);
     await nojs.close();
     for (const width of [1440,390,210]) for (const theme of ['light','dark']) for (const language of ['en','es','zh','zh-Hant','ja','ko']) {
       await page.setViewportSize({width,height:900});
@@ -33,7 +33,7 @@ const assert = require('node:assert/strict');
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('data-language',language);
       await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
-      assert.equal(await page.locator('.legal-storage tbody tr').count(),5);
+      assert.equal(await page.locator('.legal-storage tbody tr').count(),7);
       await expect(page.locator('.legal-storage tbody td').first()).toHaveCSS('border-bottom-width','1px');
       assert.equal(await page.locator('#legal-body #notes').count(),1);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${language}/${theme}/${width} overflows`);

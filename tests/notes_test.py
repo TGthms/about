@@ -176,6 +176,12 @@ class NotesTests(unittest.TestCase):
             self.assertIn('content="0;url=new-address' + suffix + '.html"', redirect)
             self.assertIn('content="noindex"', redirect)
         self.assertNotIn('old-address', (self.public / 'feed.xml').read_text())
+        self.post('new-address', language='zh', title='标题', body='<p>文字</p>',
+                  translations=[{'language':'en','published':True,'title':'Title','body':'<p>Text</p>'}])
+        self.build()
+        for slug in ('new-address', 'old-address'):
+            self.assertIn('content="0;url=new-address.html"', (self.public / f'notes/{slug}.zh.html').read_text())
+        self.assertIn('lang="en"', (self.public / 'notes/new-address.en.html').read_text())
         self.post('old-address')
         with self.assertRaises(ValueError): self.build()
 
@@ -641,6 +647,28 @@ class NotesTests(unittest.TestCase):
         self.assertIn('Image description pending', (dest / 'example.html').read_text())
         with self.assertRaises(ValueError): self.build()
         self.assertNotIn('비공개 번역', self.sinks())
+
+    def test_category_names_use_active_public_entries_only(self):
+        self.post(categories=['Concerts'], category_names={'Concerts':{'zh':'音乐会'},'Unused':{'zh':'PRIVATE LABEL'}})
+        self.post('draft', published=False, categories=['Concerts'], category_names={'Concerts':{'ko':'DRAFT LABEL'}})
+        self.build()
+        self.assertIn('音乐会', (self.public / 'notes.html').read_text())
+        self.assertNotIn('PRIVATE LABEL', self.sinks())
+        self.assertNotIn('DRAFT LABEL', self.sinks())
+        self.assertIn('is-short', (self.public/'notes/example.html').read_text())
+
+    def test_reader_controls_and_private_credits(self):
+        self.post(comments=False, likes=False, excerpt='Card text', current_line='Learning', blocks=[
+            {'type':'photo','image':self.image(),'alt':'Blue','creator':'Photographer',
+             'credit_url':'https://example.com/photo','permission_notes':'NEVER EXPORT THIS'}])
+        self.build()
+        article = (self.public/'notes/example.html').read_text()
+        self.assertIn('Photographer', article)
+        self.assertNotIn('NEVER EXPORT THIS', self.sinks())
+        self.assertNotIn('data-note-like=', article)
+        self.assertNotIn('data-note-comments=', article)
+        self.assertIn('Card text', (self.public/'index.html').read_text())
+        self.assertIn('data-current-until', (self.public/'index.html').read_text())
 
     def test_search_and_year_groups_include_only_public_versions(self):
         for i in range(8):self.post('search-'+str(i),date='2025-10-28' if i<4 else '2026-10-28',body='<p>Searchable public content</p>')

@@ -72,3 +72,22 @@ html[data-lightweight] .rally-panel .erhu-modal__top { position: sticky; top: -1
 html[data-lightweight] .rally-status { font-size: .75rem; margin-block: 8px; }
 html[data-lightweight] .gallery-preview__location { padding: 6px 8px; bottom: 8px; left: 8px; max-width: calc(100% - 16px); font-size: .65rem; }
 html[data-lightweight] .gallery-preview__location::before, html[data-lightweight] .gallery-preview__location::after { display: none; }
+
+@media (max-height:340px) {
+  html[data-lightweight] .home-page .rally-panel {
+    display:grid; grid-template-columns:minmax(0,1fr) 44px;
+    padding:6px; gap:4px 6px; align-items:center;
+  }
+  html[data-lightweight] .rally-panel > * { grid-column:1/-1; margin:0; }
+  html[data-lightweight] .rally-panel .erhu-modal__top {
+    grid-column:2; grid-row:1; position:static; margin:0; padding:0;
+  }
+  html[data-lightweight] .rally-panel .rally-level {grid-column:1;grid-row:1; margin:0;}
+  html[data-lightweight] .rally-panel :is(.erhu-modal__title,#rally-level-label,.rally-status) {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0;
+  }
+  html[data-lightweight] .rally-panel .rally-scoreboard {margin:0;}
+  html[data-lightweight] #rally-level-menu {z-index:8;}
+  html[data-lightweight] .rally-actions {grid-row:4;}
+  html[data-lightweight] .rally-panel .rally-court {max-height:35vh;}
+}

@@ -1,3 +1,21 @@
+/* Shared keyboard behavior for document dialogs. Native dialogs own their focus. */
+function handleReadingDialogKey(event, modal, close) {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    close();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const nodes = Array.from(modal.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]'))
+    .filter(node => !node.getClientRects || node.getClientRects().length);
+  if (!nodes.length) return;
+  const first = nodes[0], last = nodes[nodes.length - 1];
+  if (!nodes.includes(document.activeElement) ||
+      document.activeElement === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
 
 /* Keep dialogs modal until their short exit has finished. */
 window.closeSiteDialog = function (modal, finish) {
@@ -189,6 +207,7 @@ window.closeSiteDialog = function (modal, finish) {
         hidden
       >
         <div class="controls-panel__surface">
+            <button type="button" class="sheet-dismiss" data-i18n-aria="dismiss" aria-label="Close">×</button>
           <div class="controls-panel__dragzone" data-sheet-grab>
             <div class="controls-panel__grab" aria-hidden="true"></div>
             <p class="controls-panel__title" id="controls-panel-title" data-i18n="a11y.siteControls">Preferences</p>
@@ -296,6 +315,7 @@ window.closeSiteDialog = function (modal, finish) {
 
           <div class="controls-section project-host project-host--sheet" data-host-pref data-host-placement="sheet">
             <p class="controls-section__label project-host__label" id="project-host-label-sheet" data-i18n="host.label">Project links</p>
+            <p class="host-help" data-i18n="host.hint"></p>
             <div class="host-switcher" role="radiogroup" id="host-switcher-sheet" aria-labelledby="project-host-label-sheet">
               <button type="button" class="host-option is-selected" role="radio" aria-checked="true" data-host="cloudflare">
                 <span class="host-option__kicker" data-i18n="host.main">Main line</span>

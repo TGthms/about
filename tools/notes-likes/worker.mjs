@@ -50,7 +50,7 @@ export default {
 
     try {
       if (request.method === "GET") {
-        if (!await published(note)) return reply({ error: "not_found" }, 404);
+        if (!await published(note, commentRoute ? "comments" : "likes", request.method === "POST")) return reply({ error: "not_found" }, 404);
         if (!commentRoute) return reply(await env.DB.prepare(countSql).bind(note).first());
         const before = cursor(searchParams.get("before"));
         if (before === null) return reply({ error: "invalid_cursor" }, 400);
@@ -71,7 +71,7 @@ export default {
       if (commentRoute) {
         const comment = validateComment(body);
         if (!comment || body.website) return reply({ error: "invalid_body" }, 400);
-        if (!await published(note)) return reply({ error: "not_found" }, 404);
+        if (!await published(note, commentRoute ? "comments" : "likes", request.method === "POST")) return reply({ error: "not_found" }, 404);
         const saved = await postComment(env.DB, note, comment);
         return saved ? reply(saved, 201) : reply({ error: "already_removed" }, 409);
       }
@@ -79,7 +79,7 @@ export default {
           (body.liked !== undefined && typeof body.liked !== "boolean")) {
         return reply({ error: "invalid_body" }, 400);
       }
-      if (!await published(note)) return reply({ error: "not_found" }, 404);
+      if (!await published(note, commentRoute ? "comments" : "likes", request.method === "POST")) return reply({ error: "not_found" }, 404);
 
       const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body.token));
       const tokenHash = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");

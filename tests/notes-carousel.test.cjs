@@ -22,7 +22,7 @@ function harness({lite=false,reduced=false,count=2}={}) {
   });
   const frame=node();frame.querySelectorAll=()=>slides;
   frame.querySelector=s=>({'.notes-carousel__track':track,'.notes-carousel__controls':controls,'[data-note-dots]':dots,'[data-note-prev]':prev,'[data-note-next]':next,'[data-note-carousel-status]':status}[s]);
-  const document={hidden:false,documentElement:root,querySelector:()=>frame,createElement:()=>node(),addEventListener(k,v){docEvents[k]=v;}};
+  const document={hidden:false,documentElement:root,querySelector:s=>s==='[data-notes-carousel]'?frame:null,createElement:()=>node(),addEventListener(k,v){docEvents[k]=v;}};
   const motion={matches:reduced,addEventListener(k,v){this.listener=v;}};
   class IO {constructor(cb){this.callback=cb;io=this;}observe(){this.callback([{isIntersecting:true}]);}disconnect(){this.disconnected=true;}}
   class MO {observe(){}}

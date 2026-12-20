@@ -95,7 +95,8 @@ test('audio and downloadable preview files keep owner authentication and attachm
  assert.equal((await put(env,'unsafe.exe','bytes')).status,405);
 });
 
-test('comment moderation checks signed owner identity and same-origin deletion', async () => {
+test('comment moderation checks signed owner identity and same-origin deletion', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({['a'.repeat(64)]:{expires:null}}));
   const env = await environment();
   const {DatabaseSync} = require('node:sqlite');
   const {readFileSync} = require('node:fs');
@@ -105,10 +106,11 @@ test('comment moderation checks signed owner identity and same-origin deletion',
     db.prepare('INSERT INTO comments (note, submission, name, body, posted_at) VALUES (?, ?, ?, ?, ?)').run(
       'a'.repeat(64), 'b'.repeat(32), '<b>Reader</b>', '<script>unsafe()</script>', Date.now());
     env.COMMENTS_DB = {
+      batch: statements => statements.map(statement => statement.run()),
       prepare: sql => ({bind: (...args) => ({
         all: () => ({results: db.prepare(sql).all(...args)}),
         first: () => db.prepare(sql).get(...args),
-        run: () => db.prepare(sql).run(...args)
+        run: () => sql.startsWith('SELECT') ? {results: db.prepare(sql).all(...args)} : db.prepare(sql).run(...args)
       })})
     };
     const worker = (await service).default;
@@ -132,6 +134,20 @@ test('comment moderation checks signed owner identity and same-origin deletion',
       assert.equal((await post(origin)).status, 403);
     }
     assert.equal(db.prepare('SELECT removed FROM comments').get().removed, 0);
+    const token = crypto.randomUUID();
+    const sendReply = origin => worker.fetch(new Request(endpoint, {
+      method:'POST', headers:{Origin:origin, 'Cf-Access-Jwt-Assertion':jwt},
+      body:new URLSearchParams({id:'1', reply:'Thanks for reading.', token})
+    }), env);
+    assert.equal((await sendReply('https://other.example.com')).status, 403);
+    assert.equal((await sendReply(env.PREVIEW_ORIGIN)).status, 303);
+    assert.equal((await sendReply(env.PREVIEW_ORIGIN)).status, 303);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM comments').get().n, 2);
+    const list = await (await get(env,'/preview/moderation')).text();
+    assert.match(list, /Tim G<\/bdi><\/strong> · Author/);
+    assert.match(list, /Thanks for reading/);
+    const {removeComment} = await import('../tools/notes-likes/comments.mjs');
+    await removeComment(env.COMMENTS_DB, 2);
     const deleted = await post(env.PREVIEW_ORIGIN);
     assert.equal(deleted.status, 303);
     assert.equal(deleted.headers.get('Location'), '/preview/moderation?removed=1');

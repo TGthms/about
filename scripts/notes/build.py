@@ -9,6 +9,7 @@ import importlib.util
 from html.parser import HTMLParser
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -137,12 +138,34 @@ def expiry_time(value):
     label = end.strftime('%B') + ' ' + str(end.day) + end.strftime(' at %H:%M UTC')
     return '<time datetime="' + esc(value) + '" data-note-expiry-label>Until ' + esc(label) + '</time>'
 
+def collect_category_names(posts):
+    # Only use names explicitly attached to a currently released category.
+    names = {}
+    for post in reversed(posts):
+        if is_birthday(post): continue
+        custom = post.get('category_names') or {}
+        for key, name in categories(post).items():
+            if key not in CATEGORIES and name in custom:
+                names.setdefault(key, {}).update(custom[name])
+    for post in posts:
+        post['_category_names'] = names
+    return names
+
+
+def category_attrs(key, names):
+    attrs = f'data-note-category="{key}"'
+    if names.get(key):
+        attrs += ' data-category-labels="' + esc(json.dumps(names[key], ensure_ascii=False)) + '"'
+    return attrs
+
+
 def category_labels(post, prefix, links=True):
     result = []
     for key, label in categories(post).items():
         tag = 'a' if links else 'span'
         href = f' href="{prefix}notes/topics/{key}.html"' if links else ''
-        result.append(f'<{tag}{href} data-note-category="{key}">{esc(label)}</{tag}>')
+        attrs = category_attrs(key, post.get('_category_names', {}))
+        result.append(f'<{tag}{href} {attrs}>{esc(label)}</{tag}>')
     return '<span class="note-categories">' + ''.join(result) + '</span>' if result else ''
 
 def reading_contents(markup):
@@ -239,10 +262,22 @@ class Media:
         if not self.preview:
             markup = f'<picture><source media="(max-width: 320px), (max-device-width: 320px)" srcset="{esc(prefix + variants[0][0])}" />' + markup + '</picture>'
         if spotlight:
+            markup = markup.replace('<img ', '<img fetchpriority="low" ', 1)
             width, height = largest[1:]
             markup = (f'<span class="notes-spotlight__media" data-native-img-load '
                       f'style="--note-cover-ratio:{width / height:.10g};--note-cover-width:{width}px">{markup}</span>')
         return markup, largest[0]
+
+    @staticmethod
+    def caption(item):
+        parts = [esc(item.get('caption'))]
+        source = safe_link(item.get('credit_url'))
+        creator = esc(item.get('creator'))
+        if source:
+            creator = f'<a href="{esc(source)}" rel="noreferrer">{creator or esc(source)}</a>'
+        parts.extend([creator, esc(item.get('rights'))])
+        text = ' · '.join(filter(None, parts))
+        return f'<figcaption>{text}</figcaption>' if text else ''
 
     def enlarge(self, markup, full, prefix):
         href = markup.split('src="', 1)[1].split('"', 1)[0] if self.preview else esc(prefix + full)
@@ -311,7 +346,7 @@ class Media:
         return ('<figure class="note-media">' + f'<video controls playsinline preload="none"' + (f' poster="{esc(poster)}"' if poster else '') +
                 (f' data-note-poster="{esc(large_poster)}"' if large_poster and large_poster != poster else '') +
                 f' aria-label="{caption or "Video"}"><source src="{esc(url)}" type="{"video/webm" if urlparse(value).path.lower().endswith(".webm") else "video/mp4"}" /></video>' +
-                (f'<figcaption>{caption}</figcaption>' if caption else '') +
+                self.caption(block) +
                 f'<a class="note-media__link" href="{esc(url)}" target="_blank" rel="noopener noreferrer"><span data-i18n="notes.openVideo">Open video</span> ↗</a>' +
                 (f'<details><summary data-i18n="notes.transcript">Transcript</summary><p>{esc(transcript)}</p></details>' if transcript else '') + '</figure>')
 
@@ -476,7 +511,7 @@ def body(post, media, prefix):
         elif kind == 'photo':
             markup, full = media.image(block.get('image'), block.get('alt'), prefix)
             markup = media.enlarge(markup, full, prefix)
-            result += '<figure class="note-media">' + markup + (f'<figcaption>{esc(block["caption"])}</figcaption>' if block.get('caption') else '') + '</figure>'
+            result += '<figure class="note-media">' + markup + media.caption(block) + '</figure>'
         elif kind == 'video': result += media.video(block, prefix)
         elif kind == 'table':
             caption = str(block.get('caption') or TABLE_NAMES.get(post['language'], 'Table'))
@@ -545,7 +580,12 @@ def read_posts(private, preview_path=None, now=None):
         value['slug'], value['language'] = slug, language(value.get('language'))
         value['_id'] = path.stem
         released = private / '.release-metadata.json'
-        value['_aliases'] = json.loads(released.read_text()).get(path.name, {}).get('aliases', []) if released.exists() else []
+        metadata = json.loads(released.read_text()).get(path.name, {}) if released.exists() else {}
+        value['_aliases'] = metadata.get('aliases') or []
+        value['_published'] = metadata.get('published_at') or ''
+        if value.get('comment_days') and value['_published']:
+            start = dt.datetime.fromisoformat(value['_published'].replace('Z', '+00:00'))
+            value['_comments_until'] = (start + dt.timedelta(days=value['comment_days'])).isoformat()
         categories(value)
         if value.get('font', 'default') not in FONTS: raise ValueError('Choose one of the available reading fonts.')
         versions = [value]
@@ -557,10 +597,10 @@ def read_posts(private, preview_path=None, now=None):
             if code in seen: raise ValueError('Each translation must have a different language.')
             seen.add(code)
             if translation.get('font', value.get('font', 'default')) not in FONTS: raise ValueError('Choose one of the available reading fonts.')
-            versions.append({**value, 'title': '', 'summary': '', 'body': '', 'blocks': [], **translation, 'language': code, 'translations': [], 'slug': slug, 'date': value['date']})
+            versions.append({**value, 'title': '', 'excerpt': '', 'summary': '', 'body': '', 'blocks': [], **translation, 'language': code, 'translations': [], 'slug': slug, 'date': value['date']})
         value['_versions'] = versions
         posts.append(value)
-    return sorted(posts, key=lambda p: (p['date'], p['slug']), reverse=True)
+    return sorted(posts, key=lambda p: (p['date'], p['_published'], p['slug']), reverse=True)
 
 def post_filename(post, original):
     suffix = '' if post['language'] == original['language'] else '.' + post['language']
@@ -572,6 +612,29 @@ def version_links(post, prefix):
 def reaction_id(post):
     return hashlib.sha256(post['_id'].encode()).hexdigest()
 
+def reading_layout(content, layout, language):
+    # Calculate once during publication, including private previews.
+    text = plain(content)
+    cjk = r'[\u3040-\u30ff\u3400-\u9fff]'
+    minutes = len(re.findall(cjk, text)) / 400 + len(re.sub(cjk, ' ', text).split()) / 220
+    short = layout == 'short' or (layout == 'auto' and minutes < .5
+                                  and '<figure' not in content and '<h2' not in content)
+    if not short:
+        content = reading_contents(content)
+    classes = 'notes-post'
+    if content.startswith('<div class="note-reading-layout">'):
+        classes += ' notes-post--long'
+    else:
+        content = '<div class="note-body">' + content + '</div>'
+    duration = ''
+    if short:
+        classes += ' is-short'
+    elif minutes >= 1 or layout == 'long' or 'notes-post--long' in classes:
+        unit = {'zh':' 分钟', 'zh-Hant':' 分鐘', 'ja':'分', 'ko':'분'}.get(language, ' min')
+        duration = f'<span class="note-duration"> · {max(1, math.ceil(minutes))}{unit}</span>'
+    return classes, content, duration
+
+
 def render_post(version, original, media, prefix='../', reactions=False):
     versions = version_links(original, prefix).replace(f'data-note-version="{esc(version["language"])}"', f'aria-current="page" data-note-version="{esc(version["language"])}"')
     language_picker = ''
@@ -582,18 +645,27 @@ def render_post(version, original, media, prefix='../', reactions=False):
         code = esc(original['language'])
         original_language = f'<span class="note-header__language"><span aria-hidden="true"> · </span><span data-note-language-label data-note-original="{code}">Written in {esc(LANGS.get(original["language"], original["language"]))}</span></span>'
     heading = f'<h1>{esc(version["title"])}</h1>' if str(version.get('title') or '').strip() else '<h1 class="visually-hidden">' + esc(title(version)) + '</h1>'
-    content = body(version, media, prefix)
-    content = reading_contents(content)
-    if not content.startswith('<div class="note-reading-layout">'): content = '<div class="note-body">' + content + '</div>'
+    classes, content, duration = reading_layout(
+        body(version, media, prefix), original.get('layout', 'auto'), version['language'])
     keep_link = original.get('birthday_visibility') == 'keep-link'
     lifetime = 'Shown in Notes for 24 hours; this link stays available.' if keep_link else 'Available for 24 hours'
     notice = '<p class="note-lifetime">' + lifetime + ' <span aria-hidden="true">·</span> ' + expiry_time(original['_expires']) + '</p>' if original.get('_expires') else ''
     expired = ('<section class="note-expired" hidden tabindex="-1"><a class="notes-back" href="../notes.html">← All notes</a><h1>This birthday note has ended.</h1><p>It was here for 24 hours.</p></section>' if original.get('_expires') and not keep_link else '')
+    license_scope = {
+        'en': 'Original work only. Third-party material is excluded.',
+        'es': 'Solo obras originales. Se excluye el material de terceros.',
+        'zh': '仅适用于我的原创内容。第三方素材除外。',
+        'zh-Hant': '僅適用於我的原創內容。第三方素材除外。',
+        'ja': '私のオリジナル作品のみが対象です。第三者の素材は除きます。',
+        'ko': '제 창작물에만 적용됩니다. 제3자 자료는 제외됩니다.'
+    }
     like = (
         f'<button class="note-like" type="button" data-note-like="{reaction_id(original)}" aria-pressed="false" aria-label="Like" aria-describedby="note-like-count" hidden>'
         '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M20.8 5.9a5.3 5.3 0 0 0-7.5 0L12 7.2l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5l1.3 1.3 7.5 7.1 7.5-7.1 1.3-1.3a5.3 5.3 0 0 0 0-7.5Z"/></svg>'
         '<span data-note-like-label aria-hidden="true">Like</span><span class="visually-hidden" id="note-like-count"></span></button>'
-    ) if reactions else ''
+    ) if reactions and original.get('likes', True) else ''
+    if original.get('hide_count'):
+        like = like.replace('data-note-like=', 'data-hide-count data-note-like=')
     comments = (
         f'<section class="note-comments" aria-labelledby="note-comments-title" data-note-comments="{reaction_id(original)}" hidden>'
         '<h2 id="note-comments-title">Comments</h2>'
@@ -606,13 +678,17 @@ def render_post(version, original, media, prefix='../', reactions=False):
         '<p class="note-comments__muted" id="note-comment-notice" data-comments-hint>Your display name and comment will be public. Only the site owner can remove a posted comment.</p>'
         f'<div class="note-comments__submit"><button type="submit" aria-describedby="note-comment-notice">Post comment</button><a href="{prefix}privacy.html#notes" data-i18n="footer.privacy">Privacy Policy</a></div>'
         '</form><p class="note-comments__muted" data-comments-status role="status"></p></section>'
-    ) if reactions else ''
-    return (f'<article class="notes-post{ " notes-post--long" if "note-reading-layout" in content else ""}" lang="{esc(version["language"])}" data-note-font="{esc(version.get("font", "default"))}"{ "" if keep_link else expiry_attr(original)}>'
+    ) if reactions and original.get('comments', True) else ''
+    if original.get('_comments_until'):
+        comments = comments.replace('data-note-comments=', f'data-comments-until="{original["_comments_until"]}" data-note-comments=')
+    if original.get('read_only'):
+        comments = comments.replace('data-note-comments=', 'data-read-only data-note-comments=')
+    return (f'<article class="{classes}" lang="{esc(version["language"])}" data-article-key="{reaction_id(original)}" data-note-font="{esc(version.get("font", "default"))}"{ "" if keep_link else expiry_attr(original)}>'
             f'<div class="note-return"><a class="notes-back" href="{prefix}index.html#notes" data-note-site-return hidden>← <span data-i18n="notes.backToSite">Back to site</span></a>'
             f'<a class="notes-back" href="{prefix}notes.html">← <span data-i18n="notes.all">All notes</span></a></div>'
             '<header class="note-header">' + heading +
             (f'<p class="note-header__summary">{esc(version["summary"])}</p>' if version.get('summary') else '') +
-            f'<div class="note-header__meta"><p class="note-header__date"><time datetime="{version["date"]}" data-note-date>{readable_date(version["date"])}</time> · Tim G{original_language}</p>' +
+            f'<div class="note-header__meta"><p class="note-header__date"><time datetime="{version["date"]}" data-note-date>{readable_date(version["date"])}</time> · Tim G{duration}{original_language}</p>' +
             '<div class="note-header__actions">' + like + '<button class="note-share" type="button" id="note-share" hidden>' + SHARE_ICON + '<span data-i18n="notes.share">Share this note</span></button></div></div>' + notice +
             category_labels(original, prefix, links=not keep_link) +
             ('<p class="note-like-status" role="status" data-note-like-status></p>' if reactions else '') +
@@ -621,11 +697,13 @@ def render_post(version, original, media, prefix='../', reactions=False):
             language_picker +
             content + comments +
             '<footer class="note-end">' + f'<a class="notes-back" href="{prefix}notes.html"><span data-i18n="notes.all">All notes</span> <span aria-hidden="true">→</span></a>' +
-            '</footer><p class="note-license"><a href="' + prefix + 'terms.html#content">© Tim G · CC BY-NC-ND 4.0</a></p></article>' + expired)
+            '</footer><p class="note-license"><a href="' + prefix + 'terms.html#content">© Tim G · CC BY-NC-ND 4.0</a> ' +
+            license_scope[version['language']] + '</p></article>' + expired)
 
 def variant_data(post, prefix, from_about=False):
-    variants = [{'language': v['language'], 'title': title(v), 'summary': summary(v), 'href': prefix + post_filename(v, post) + ('?from=about' if from_about else '')} for v in post['_versions']]
-    return 'data-note-versions="' + esc(json.dumps(variants, ensure_ascii=False, separators=(',', ':'))) + '"'
+    variants = [{'language': v['language'], 'title': title(v), 'summary': (v.get('excerpt') if from_about else '') or summary(v), 'href': prefix + post_filename(v, post) + ('?from=about' if from_about else '')} for v in post['_versions']]
+    policy = 'data-original-first ' if post.get('original_first') else ''
+    return policy + 'data-note-versions="' + esc(json.dumps(variants, ensure_ascii=False, separators=(',', ':'))) + '"'
 
 def focal_style(post):
     focal = post.get('thumbnail_focal')
@@ -714,6 +792,11 @@ def entrance(posts, note_media):
     intro = ('<section class="notes-entrance" id="notes" aria-labelledby="notes-entrance-title"><div class="container">'
              '<a class="notes-entrance__main" href="notes.html"><span class="notes-entrance__heading"><span id="notes-entrance-title" data-i18n="notes.title">Notes</span>' + RSS_ICON + '</span>'
              '<span class="notes-entrance__action"><span data-i18n="notes.explore">Explore notes</span> <span aria-hidden="true">→</span></span></a>')
+    status = next((p for p in posts if p.get('current_line') and not is_birthday(p)), None)
+    if status:
+        deadline = date(status['date']) + dt.timedelta(days=30)
+        intro += (f'<p class="now-line" lang="{esc(status["language"])}" hidden '
+                  f'data-current-until="{deadline.isoformat()}T00:00:00Z">{esc(status["current_line"])}</p>')
     def slide(post):
         photo, alt = thumbnail(post)
         image = ''
@@ -721,11 +804,11 @@ def entrance(posts, note_media):
             markup, _ = note_media[post['_id']].image(photo, alt, prefix='', spotlight=True)
             if post.get('thumbnail_focal'): markup = markup.replace('<img ', '<img ' + focal_style(post), 1)
             image = '<span class="notes-spotlight__image' + (' notes-spotlight__image--crop' if post.get('thumbnail_focal') else '') + '">' + markup + '</span>'
-        return (f'<div class="notes-carousel__slide" data-note-slide data-note-featured="true"{expiry_attr(post)}>'
+        return (f'<div class="notes-carousel__slide" data-note-slide data-note-key="{reaction_id(post)}" data-note-featured="true"{expiry_attr(post)}>'
                 f'<a class="notes-spotlight{ " notes-spotlight--photo" if image else ""}" {variant_data(post, "", from_about=True)} href="{post_filename(post, post)}?from=about">' + image +
                 '<span class="notes-spotlight__copy">' + category_labels(post, '', links=False) +
                 f'<span class="notes-spotlight__title" lang="{esc(post["language"])}" data-note-title>{esc(title(post))}</span>' +
-                f'<span class="notes-spotlight__summary" lang="{esc(post["language"])}" data-note-summary>{esc(summary(post))}</span>' +
+                f'<span class="notes-spotlight__summary" lang="{esc(post["language"])}" data-note-summary>{esc(post.get("excerpt") or summary(post))}</span>' +
                 '<span class="notes-spotlight__date">' + f'<time datetime="{post["date"]}" data-note-date>{readable_date(post["date"])}</time>' + availability(post) + '</span>' +
                 '<span class="notes-spotlight__action"><span data-i18n="notes.read">Read note</span> <span aria-hidden="true">→</span></span></span></a></div>')
     highlights = [p for p in posts if p.get('highlight') is not False][:8]
@@ -737,6 +820,8 @@ def entrance(posts, note_media):
                   '<div class="notes-carousel__dots" data-note-dots></div>'
                   '<button type="button" data-note-next aria-label="Next note" data-i18n-aria="notes.nextSlide">→</button></div>'
                   '<p class="visually-hidden" data-note-carousel-status role="status" aria-live="polite"></p></div>')
+        if len(highlights) > 1:
+            intro += '<label class="notes-rotate" hidden><input type="checkbox" id="notes-autoplay" checked /><span data-i18n="notes.rotate">Auto-rotate notes</span></label>'
     return intro + '</div></section>'
 
 
@@ -749,7 +834,8 @@ def category_nav(posts, prefix, current=''):
         active = ' aria-current="page"' if current == key else ''
         matches = [p for p in posts if key in categories(p)]
         expiry = expiry_attr({'_expires': max(p['_expires'] for p in matches)}) if all(p.get('_expires') for p in matches) else ''
-        links += f'<a href="{prefix}notes/topics/{key}.html" data-note-category="{key}"{active}{expiry}>{esc(label)}</a>'
+        attrs = category_attrs(key, posts[0].get('_category_names', {}))
+        links += f'<a href="{prefix}notes/topics/{key}.html" data-count="{len(matches)}" {attrs}{active}{expiry}>{esc(label)}</a>'
     return '<nav class="notes-topics" aria-label="Categories" data-i18n-aria="notes.categories">' + links + '</nav>'
 
 
@@ -763,11 +849,10 @@ def archive_entries(posts, note_media, prefix):
                    ''.join(card(p, note_media, prefix) for p in entries) + '</ol></section>' for year, entries in years.items())
 
 def search_control(posts, prefix):
-    if len([p for p in posts if not is_birthday(p)]) < 6: return ''
-    return (f'<details class="notes-search" data-note-search data-search-index="{prefix}notes/search-index.json" data-search-prefix="{prefix}" hidden>'
-            '<summary data-i18n="notes.searchTitle">Find a note</summary>'
+    if not any(not is_birthday(p) for p in posts): return ''
+    return (f'<div class="notes-search" data-note-search data-search-index="{prefix}notes/search-index.json" data-search-prefix="{prefix}" hidden>'
             '<label><span class="visually-hidden" data-i18n="notes.searchLabel">Search all notes</span><input type="search" autocomplete="off" maxlength="160" /></label>'
-            '<p class="notes-search__status" role="status" aria-live="polite"></p><ol class="notes-search__results"></ol></details>')
+            '<p class="notes-search__status" role="status" aria-live="polite"></p><ol class="notes-search__results"></ol></div>')
 
 def search_text(version):
     # Index rendered writing, never arbitrary author metadata or media paths.
@@ -803,6 +888,14 @@ def build(private, public, preview_path=None, preview_output=None):
         releases = importlib.util.module_from_spec(spec); spec.loader.exec_module(releases)
         with tempfile.TemporaryDirectory(prefix='notes-released-') as released:
             releases.materialize(private, Path(released))
+            # A stale release manifest must not silently withdraw another published note.
+            previous = public / 'notes/reactions.json'
+            if previous.exists():
+                known = {hashlib.sha256(Path(path).stem.encode()).hexdigest()
+                         for path in releases.load(private)['entries']}
+                unknown = set(json.loads(previous.read_text())) - known
+                if unknown:
+                    raise ValueError('The public site has newer notes. Sync the private release list before rebuilding.')
             return build(Path(released), public)
     # Validate fixed output inputs before replacing any existing public pages.
     home_markup = (public / 'index.html').read_text()
@@ -810,6 +903,7 @@ def build(private, public, preview_path=None, preview_output=None):
         raise ValueError('The homepage Notes entrance marker is missing.')
     sitemap = ET.parse(public / 'sitemap.xml')
     posts = read_posts(private, preview_path)
+    category_names = collect_category_names(posts)
     if preview_path and not posts: raise ValueError('The selected draft could not be found.')
     with tempfile.TemporaryDirectory(prefix='notes-export-') as temp:
         stage = Path(temp)
@@ -867,15 +961,19 @@ def build(private, public, preview_path=None, preview_output=None):
             if not post.get('_expires'): rss_items.append(post)
         if preview_path: return {'posts': len(posts), 'preview': True}
         for post in posts:
+            aliases = [alias for alias in post.get('_aliases', []) if alias != post['slug'] and re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', alias)]
             for version in post['_versions']:
-                for alias in post.get('_aliases', []):
-                    if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', alias) or alias == post['slug']: continue
-                    old = post_filename({**version, 'slug': alias}, post)
+                addresses = [post_filename({**version, 'slug': alias}, post) for alias in aliases]
+                if version is post:
+                    # A translation's language-qualified URL still works after it becomes the main version.
+                    addresses += [f'notes/{slug}.{version["language"]}.html' for slug in [post['slug'], *aliases]]
+                for old in addresses:
                     target = site_urls.canonical_url(post_filename(version, post))
                     destination = Path(post_filename(version, post)).name
                     if (stage / old).exists(): raise ValueError('A previous address conflicts with another published note.')
                     redirect = shell(public, html_lang=esc(version['language']), prefix='../', title='This note has moved — Tim G', description='Read this note at its current address.', canonical=esc(target), image=FEED_ORIGIN + '/og-image.png', image_alt='Tim G', og_type='website', og_locale=LOCALES.get(version['language'], 'en_US'), structured_data='', alternates='', kind='redirect', content=f'<section class="note-expired"><h1>This note has moved.</h1><p><a class="notes-back" href="{esc(destination)}">Read the note →</a></p><a class="notes-back" href="../notes.html">All notes →</a></section>')
                     redirect = redirect.replace('</head>', '<meta name="robots" content="noindex" /><meta http-equiv="refresh" content="0;url=' + esc(destination) + '" /></head>')
+                    redirect = redirect.replace('</head>', '<script>location.replace(' + json.dumps(destination) + '+location.search+location.hash)</script></head>')
                     (stage / old).write_text(redirect)
         reactions = {}
         for post in posts:
@@ -883,6 +981,10 @@ def build(private, public, preview_path=None, preview_output=None):
             record = {'expires': expiry}
             if not is_birthday(post):
                 record.update(path=post_filename(post, post), title=title(post))
+            if post.get('comments') is False: record['comments'] = False
+            if post.get('likes') is False: record['likes'] = False
+            if post.get('_comments_until'): record['closes'] = post['_comments_until']
+            if post.get('read_only'): record['readOnly'] = True
             reactions[reaction_id(post)] = record
         (stage / 'notes/reactions.json').write_text(json.dumps(reactions, separators=(',', ':'), sort_keys=True) + '\n')
         posts = [post for post in posts if not post.get('_unlisted')]
@@ -918,9 +1020,11 @@ def build(private, public, preview_path=None, preview_output=None):
                 if index + 1 < count: pagination += f'<a href="{key}-page-{index + 2}.html"><span data-i18n="notes.older">Older notes</span> →</a>'
                 pagination += '</nav>'
                 content = (f'<a class="notes-back notes-site-return" href="{prefix}index.html#notes">← <span data-i18n="notes.backToSite">Back to site</span></a>'
-                           f'<header class="notes-hero"><h1 data-note-category="{key}">{esc(label)}</h1></header>' + search_control(posts, prefix) + category_nav(posts, prefix, key) + entries + (pagination if count > 1 else ''))
+                           f'<header class="notes-hero"><h1 {category_attrs(key, category_names)}>{esc(label)}</h1></header>' + search_control(posts, prefix) + category_nav(posts, prefix, key) + entries + (pagination if count > 1 else ''))
                 markup = page(public, content, prefix=prefix, kind='topic').replace(site_urls.canonical_url('notes/page-1.html'), site_urls.canonical_url(filename))
-                markup = markup.replace('<title>Notes — Tim G</title>', f'<title>{esc(label)} — Notes — Tim G</title>')
+                markup = markup.replace('Notes — Tim G', f'{esc(label)} — Notes — Tim G', 4)
+                noun = 'note' if len(matches) == 1 else 'notes'
+                markup = markup.replace('content="Notes by Tim G."', f'content="{esc(label)} · {len(matches)} {noun} by Tim G."')
                 (stage / filename).write_text(markup)
                 urls.append((site_urls.canonical_url(filename), ''))
         search = []
@@ -930,15 +1034,23 @@ def build(private, public, preview_path=None, preview_output=None):
             for version in post['_versions']:
                 versions.append({'language':version['language'], 'title':title(version), 'summary':summary(version),
                                  'text':search_text(version), 'url':post_filename(version, post)})
-            search.append({'date':post['date'], 'versions':versions})
-        if search: (stage/'notes/search-index.json').write_text(json.dumps(search, ensure_ascii=False, separators=(',', ':')) + '\n')
+            result = {'date':post['date'], 'categories':categories(post), 'versions':versions}
+            if post.get('original_first'): result['originalFirst'] = True
+            search.append(result)
+        if search: (stage/'notes/search-index.json').write_text(json.dumps(search, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') + '\n')
         atom = 'http://www.w3.org/2005/Atom'; ET.register_namespace('atom', atom)
         rss = ET.Element('rss', {'version': '2.0'}); channel = ET.SubElement(rss, 'channel')
         for key, value in [('title', 'Tim G — Notes'), ('link', FEED_ORIGIN + '/notes.html'), ('description', 'Notes by Tim G.')]: ET.SubElement(channel, key).text = value
         ET.SubElement(channel, '{' + atom + '}link', {'href': FEED_URL, 'rel': 'self', 'type': 'application/rss+xml'})
         for post in rss_items[:20]:
             item = ET.SubElement(channel, 'item'); url = FEED_ORIGIN + '/' + post_filename(post, post)
-            for key, value in [('title', title(post)), ('link', url), ('description', summary(post)), ('pubDate', dt.datetime.combine(date(post['date']), dt.time(12), dt.timezone.utc).strftime('%a, %d %b %Y %H:%M:%S GMT'))]: ET.SubElement(item, key).text = value
+            published = dt.datetime.combine(date(post['date']), dt.time(12), dt.timezone.utc)
+            if post.get('_published'):
+                published = dt.datetime.fromisoformat(post['_published'].replace('Z', '+00:00')).astimezone(dt.timezone.utc)
+            ET.SubElement(item, 'title').text = title(post)
+            ET.SubElement(item, 'link').text = url
+            ET.SubElement(item, 'description').text = summary(post)
+            ET.SubElement(item, 'pubDate').text = published.strftime('%a, %d %b %Y %H:%M:%S GMT')
             # Keep existing identifiers stable when feed delivery moves to another host.
             ET.SubElement(item, 'guid', {'isPermaLink': 'false'}).text = site_urls.LEGACY_ORIGIN + '/' + post_filename(post, post)
         ET.ElementTree(rss).write(stage / 'feed.xml', encoding='utf-8', xml_declaration=True)

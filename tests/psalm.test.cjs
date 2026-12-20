@@ -82,6 +82,7 @@ test('Psalm reader handles focus, source links, duplicate opens, and a replaced 
   modal.querySelector = selector => selector === '.psalm-panel' ? panel : close;
   modal.querySelectorAll = selector => selector === '[data-psalm-close]' ? [close] : [close, ...descendants(body).filter(x => x.tagName === 'a')];
   const context = { document, window: {}, lockPageScroll: () => locks++, unlockPageScroll: () => locks--, setBackgroundInert: (_modal, on) => inertCalls.push(on) };
+  vm.runInNewContext(fs.readFileSync('public/js/preferences.js','utf8').split('/**')[0],context);
   vm.runInNewContext(dataSource + fs.readFileSync('public/js/psalm.js', 'utf8'), context);
   const event = { target: { closest: () => opener }, preventDefault() {} };
   handlers.click(event); handlers.click(event);

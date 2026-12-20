@@ -100,6 +100,18 @@ def issues(value, private, strict=True):
     slug = str(post.get('slug') or '')
     if slug and (not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug) or re.match(r'page-\d+$', slug)):
         problem('Article address', 'use lowercase letters, numbers, and hyphens.')
+    translations = post.get('category_names') or {}
+    if not isinstance(translations, dict) or any(
+        not isinstance(labels, dict) or any(
+            code not in LANGUAGES or not isinstance(name, str) or not 1 <= len(name.strip()) <= 48
+            for code, name in labels.items())
+        for labels in translations.values()):
+        problem('Category translations', 'use a supported language and a name of 1–48 characters.')
+    days = post.get('comment_days')
+    if days not in (None, '') and (type(days) is not int or not 1 <= days <= 3650):
+        problem('Comments', 'choose 1–3650 days or leave the field empty.')
+    if post.get('layout','auto') not in ('auto','long','short'):
+        problem('Reading layout', 'choose a supported layout.')
     categories = post.get('categories') or []
     if not isinstance(categories, list) or len(categories) > 8:
         problem('Categories', 'choose up to eight category names.')
@@ -185,6 +197,7 @@ def issues(value, private, strict=True):
                 problem(f'{label} → Block {index}', 'choose a content block.'); continue
             kind = block.get('type')
             field = f'{label} → {str(kind or "Block").replace("-", " ").title()} {index}'
+            if block.get('credit_url'): link(block['credit_url'], field + ' → Source URL')
             if kind == 'photo':
                 if not block.get('image'): problem(field + ' → Photo', 'choose an image.')
                 else: image(block.get('image'), block.get('alt'), field)
@@ -195,7 +208,9 @@ def issues(value, private, strict=True):
                     problem(field + ' → Photos', 'add 2–12 photographs.'); continue
                 for i, photo in enumerate(photos, 1):
                     if not isinstance(photo, dict) or not photo.get('image'): problem(f'{field} → Photo {i}', 'choose a photograph.')
-                    else: image(photo.get('image'), photo.get('alt'), f'{field} → Photo {i}')
+                    else:
+                        image(photo.get('image'), photo.get('alt'), f'{field} → Photo {i}')
+                        if photo.get('credit_url'): link(photo['credit_url'], field + ' → Source URL')
             elif kind == 'comparison':
                 for key in ('before','after'):
                     photo = block.get(key) or {}

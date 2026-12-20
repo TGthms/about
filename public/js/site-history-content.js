@@ -2,7 +2,7 @@
    meaningful changes; they are not a list of Git tags or every commit.
    Append a new milestone for a substantial update; keep old labels stable. */
 var PERSONAL_HUB = {
-  "currentVersion": 17,
+  "currentVersion": 18,
   "copy": {
     "en": {
       "title": "Personal Hub",
@@ -646,4 +646,15 @@ PERSONAL_HUB.milestones.push({
 
 Object.keys(PERSONAL_HUB.copy).forEach(function (lang) {
   TRANSLATIONS[lang].personalHub = PERSONAL_HUB.copy[lang];
+});
+
+PERSONAL_HUB.milestones.push({
+  version:18, date:'2026-11-08', copy:{
+    en:{title:'A conversation after each note',description:'I added likes and comments so you can reply right where you’re reading.'},
+    es:{title:'Conversaciones en las notas',description:'Añadí comentarios y Me gusta para que puedas responder al leer.'},
+    zh:{title:'读完随记，聊几句',description:'我加了点赞和评论，读完就能直接留言。'},
+    'zh-Hant':{title:'讀完隨記，聊幾句',description:'我加了按讚和留言，讀完就能直接回覆。'},
+    ja:{title:'ノートでの会話',description:'その場で感想を伝えられるように、いいねとコメントを追加しました。'},
+    ko:{title:'노트에서 나누는 대화',description:'글을 읽고 바로 답할 수 있도록 좋아요와 댓글을 추가했어요.'}
+  }
 });

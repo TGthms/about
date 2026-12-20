@@ -11,7 +11,7 @@ const TRANSLATIONS = {
     meta: {
       title: "Tim G — Personal Hub",
       description:
-        "Tim G — high school student based in San Francisco Bay Area. Builder, photographer, erhu player, and traveler.",
+        "Tim G — San Francisco Bay Area. Builder, photographer, erhu player, and traveler.",
     },
     skip: "Skip to content",
     a11y: {
@@ -44,8 +44,8 @@ const TRANSLATIONS = {
     about: {
       label: "About",
       title: "A little more about me",
-      p1: "I'm a high school student in the Bay Area. I like having something new to figure out, whether I'm building a project, trying something for the first time, or working on my English.",
-      p2: "Outside of school and projects, Psalm 23 keeps me grounded through busy seasons and reminds me of what matters most.",
+      p1: "I live in the Bay Area. I like having something new to figure out, whether I'm building a project, trying something for the first time, or working on my English.",
+      p2: "Psalm 23 keeps me grounded through busy seasons and reminds me of what matters most.",
       links: {
         build: "building things",
         photo: "capturing moments",
@@ -160,7 +160,7 @@ const TRANSLATIONS = {
       signoff: "Thanks for stopping by.",
       contact: "Contact:",
       verse: "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",
-      verseReference: "— 2 Timothy 1:7",
+      verseReference: "— 2 Timothy 1:7 (KJV)",
       built: "Personal Hub",
       privacy: "Privacy Policy",
       terms: "Terms of Use",
@@ -172,7 +172,7 @@ const TRANSLATIONS = {
     meta: {
       title: "Tim G — Página personal",
       description:
-        "Tim G — estudiante de secundaria en el Área de la Bahía de San Francisco. Crea, fotografía, toca el erhu y viaja.",
+        "Tim G — desde el Área de la Bahía de San Francisco. Crea, fotografía, toca el erhu y viaja.",
     },
     skip: "Saltar al contenido",
     a11y: {
@@ -205,8 +205,8 @@ const TRANSLATIONS = {
     about: {
       label: "Sobre mí",
       title: "Un poco sobre mí",
-      p1: "Soy estudiante de secundaria en el Área de la Bahía. Me gusta tener algo nuevo que aprender, ya sea al crear un proyecto, probar algo por primera vez o seguir mejorando mi inglés.",
-      p2: "Fuera de la escuela y de los proyectos, el Salmo 23 me mantiene con los pies en la tierra en las épocas más ajetreadas y me recuerda lo que más importa.",
+      p1: "Vivo en el Área de la Bahía. Me gusta tener algo nuevo que aprender, ya sea al crear un proyecto, probar algo por primera vez o seguir mejorando mi inglés.",
+      p2: "El Salmo 23 me mantiene con los pies en la tierra en las épocas más ajetreadas y me recuerda lo que más importa.",
       links: {
         build: "crear cosas",
         photo: "capturar momentos",
@@ -320,8 +320,8 @@ const TRANSLATIONS = {
     footer: {
       signoff: "Gracias por tu visita.",
       contact: "Contacto:",
-      verse: "Pues Dios no nos ha dado un espíritu de timidez, sino de poder, de amor y de dominio propio.",
-      verseReference: "— 2 Timoteo 1:7",
+      verse: "Porque no nos ha dado Dios el espíritu de temor, sino el de fortaleza, y de amor, y de templanza.",
+      verseReference: "— 2 Timoteo 1:7 (RV1909)",
       built: "Personal Hub",
       privacy: "Política de privacidad",
       terms: "Condiciones de uso",
@@ -333,7 +333,7 @@ const TRANSLATIONS = {
     meta: {
       title: "Tim G — 个人主页",
       description:
-        "Tim G — 旧金山湾区高中生。喜欢做项目、摄影、拉二胡，也喜欢旅行。",
+        "Tim G — 旧金山湾区。喜欢做项目、摄影、拉二胡，也喜欢旅行。",
     },
     skip: "跳到主要内容",
     a11y: {
@@ -366,8 +366,8 @@ const TRANSLATIONS = {
     about: {
       label: "关于",
       title: "一点自我介绍",
-      p1: "我是旧金山湾区的一名高中生。无论是做项目、尝试从未做过的事，还是继续学英语，我都喜欢有新的东西可以琢磨。",
-      p2: "在学业与项目之外，诗篇 23 让我在忙碌的日子里保持踏实，也提醒我什么最重要。",
+      p1: "我住在旧金山湾区。无论是做项目、尝试从未做过的事，还是继续学英语，我都喜欢有新的东西可以琢磨。",
+      p2: "诗篇 23 让我在忙碌的日子里保持踏实，也提醒我什么最重要。",
       links: {
         build: "动手做东西",
         photo: "捕捉瞬间",
@@ -481,8 +481,8 @@ const TRANSLATIONS = {
     footer: {
       signoff: "谢谢你的到访。",
       contact: "联系：",
-      verse: "因为神赐给我们不是胆怯的心，乃是刚强、仁爱、谨守的心。",
-      verseReference: "— 提摩太后书 1:7",
+      verse: "因为　神赐给我们，不是胆怯的心，乃是刚强、仁爱、谨守的心。",
+      verseReference: "— 提摩太后书 1:7（和合本）",
       built: "个人主页",
       privacy: "隐私政策",
       terms: "使用条款",
@@ -494,7 +494,7 @@ const TRANSLATIONS = {
     meta: {
       title: "Tim G — 個人ページ",
       description:
-        "Tim G — サンフランシスコ・ベイエリア在住の高校生。ものづくり、写真、二胡、旅が好きです。",
+        "Tim G — サンフランシスコ・ベイエリア在住。ものづくり、写真、二胡、旅が好きです。",
     },
     skip: "本文へスキップ",
     a11y: {
@@ -527,8 +527,8 @@ const TRANSLATIONS = {
     about: {
       label: "自己紹介",
       title: "少しだけ自己紹介",
-      p1: "ベイエリアの高校生です。プロジェクトをつくるときも、初めてのことに挑戦するときも、英語を磨くときも、新しく学べることがあるとわくわくします。",
-      p2: "学校やプロジェクトの外では、詩篇23が忙しい時期の軸になり、いちばん大切なことを思い出させてくれます。",
+      p1: "ベイエリアに住んでいます。プロジェクトをつくるときも、初めてのことに挑戦するときも、英語を磨くときも、新しく学べることがあるとわくわくします。",
+      p2: "詩篇23が忙しい時期の軸になり、いちばん大切なことを思い出させてくれます。",
       links: {
         build: "ものづくり",
         photo: "写真を撮ること",
@@ -642,8 +642,8 @@ const TRANSLATIONS = {
     footer: {
       signoff: "見てくれてありがとう。",
       contact: "連絡先：",
-      verse: "というのは、神がわたしたちに下さったのは、臆する霊ではなく、力と愛と慎みとの霊なのである。",
-      verseReference: "— テモテへの第二の手紙 1:7",
+      verse: "なぜなら、神が私たちに与えてくださった聖霊は、人を恐れず、知恵と力とをみなぎらせ、人を愛し、喜んで人と共に歩むようにさせてくださる霊だからです。",
+      verseReference: "— テモテへの手紙Ⅱ 1:7 (JCB)",
       built: "個人ページ",
       privacy: "プライバシーポリシー",
       terms: "利用規約",
@@ -672,8 +672,8 @@ TRANSLATIONS["zh-Hant"] = {
       "erhu": "拉二胡",
       "photo": "捕捉瞬間"
     },
-    "p1": "我是舊金山灣區的一名高中生。無論是做專案、嘗試從未做過的事，還是繼續學英語，我都喜歡有新的東西可以琢磨。",
-    "p2": "在學業與專案之外，詩篇 23 讓我在忙碌的日子裡保持踏實，也提醒我什麼最重要。",
+    "p1": "我住在舊金山灣區。無論是做專案、嘗試從未做過的事，還是繼續學英語，我都喜歡有新的東西可以琢磨。",
+    "p2": "詩篇 23 讓我在忙碌的日子裡保持踏實，也提醒我什麼最重要。",
     "title": "一點自我介紹"
   },
   "footer": {
@@ -683,8 +683,8 @@ TRANSLATIONS["zh-Hant"] = {
     "privacy": "隱私政策",
     "signoff": "謝謝你的到訪。",
     "terms": "使用條款",
-    "verse": "因為神賜給我們不是膽怯的心，乃是剛強、仁愛、謹守的心。",
-    "verseReference": "— 提摩太后書 1:7"
+    "verse": "因為上帝賜給我們，不是膽怯的心，乃是剛強、仁愛、謹守的心。",
+    "verseReference": "— 提摩太後書 1:7（和合本）"
   },
   "hero": {
     "eyebrow": "你好，我是",
@@ -806,7 +806,7 @@ TRANSLATIONS["zh-Hant"] = {
     }
   },
   "meta": {
-    "description": "Tim G — 舊金山灣區高中生。喜歡做專案、攝影、拉二胡，也喜歡旅行。",
+    "description": "Tim G — 舊金山灣區。喜歡做專案、攝影、拉二胡，也喜歡旅行。",
     "title": "Tim G — 個人主頁"
   },
   "skip": "跳到主要內容"
@@ -978,7 +978,7 @@ Object.keys(HOME_DETAILS).forEach(function (lang) {
 TRANSLATIONS.ko = {
   "meta": {
     "title": "Tim G — 나의 작은 공간",
-    "description": "샌프란시스코 베이 지역에 사는 고등학생 Tim G. 웹사이트를 만들고, 사진을 찍고, 얼후를 연주하며 여행합니다."
+    "description": "샌프란시스코 베이 지역에 사는 Tim G. 웹사이트를 만들고, 사진을 찍고, 얼후를 연주하며 여행합니다."
   },
   "skip": "본문으로 건너뛰기",
   "a11y": {
@@ -1011,8 +1011,8 @@ TRANSLATIONS.ko = {
   "about": {
     "label": "소개",
     "title": "저를 조금 더 소개할게요",
-    "p1": "저는 베이 지역에 사는 고등학생이에요. 프로젝트를 만들거나, 처음 해 보는 일에 도전하거나, 영어를 더 익힐 때처럼 새롭게 알아갈 것이 있는 걸 좋아해요.",
-    "p2": "학교생활과 프로젝트로 바쁜 날에도 시편 23편은 마음의 중심을 잡아 주고, 정말 소중한 것이 무엇인지 떠올리게 해 줍니다.",
+    "p1": "저는 베이 지역에 살아요. 프로젝트를 만들거나, 처음 해 보는 일에 도전하거나, 영어를 더 익힐 때처럼 새롭게 알아갈 것이 있는 걸 좋아해요.",
+    "p2": "바쁜 날에도 시편 23편은 마음의 중심을 잡아 주고, 정말 소중한 것이 무엇인지 떠올리게 해 줍니다.",
     "links": {
       "build": "무언가 만드는 일",
       "photo": "순간을 사진에 담는 일",
@@ -1624,4 +1624,62 @@ const FEATURE_LOAD_FAILURE = {
 };
 Object.keys(FEATURE_LOAD_FAILURE).forEach(function (lang) {
   TRANSLATIONS[lang].featureLoadFailed = FEATURE_LOAD_FAILURE[lang];
+});
+
+const readingLabels = {
+  en: ['Close','Auto-rotate notes','1 note found','Volunteering','Community','Report','Author','Link options','Use the backup if a project won’t open.','About this photo'],
+  es: ['Cerrar','Rotar notas automáticamente','1 nota encontrada','Voluntariado','Comunidad','Denunciar','Autor','Opciones de enlace','Usa la alternativa si un proyecto no se abre.','Sobre esta foto'],
+  zh: ['关闭','自动轮播随记','找到 1 篇随记','志愿服务','社区','举报','作者','链接设置','如果项目无法打开，请使用备用链接。','关于这张照片'],
+  'zh-Hant': ['關閉','自動輪播隨記','找到 1 篇隨記','志願服務','社區','檢舉','作者','連結設定','如果專案無法開啟，請使用備用連結。','關於這張相片'],
+  ja: ['閉じる','ノートを自動で切り替える','1 件見つかりました','ボランティア','コミュニティ','報告','著者','リンク設定','開けない場合は予備のリンクをお試しください。','この写真について'],
+  ko: ['닫기','노트 자동 전환','노트 1개 찾음','자원봉사','지역 사회','신고','작성자','링크 설정','열리지 않으면 예비 링크를 사용해 보세요.','사진 정보']
+};
+Object.entries(readingLabels).forEach(([lang, values]) => {
+  const [dismiss, rotate, one, volunteer, community, report, author, label, hint, photo] = values;
+  const pack = TRANSLATIONS[lang];
+  const activity = {en:'Contributions',es:'Contribuciones',zh:'贡献记录','zh-Hant':'貢獻紀錄',ko:'기여 기록',ja:'活動履歴'};
+  Object.assign(pack, {dismiss, photo, activity:activity[lang]});
+  const closed = {en:'Comments are closed.',es:'Los comentarios están cerrados.',zh:'评论已关闭。','zh-Hant':'留言已關閉。',ko:'댓글 작성이 마감됐습니다.',ja:'コメントの受付は終了しました。'};
+  Object.assign(pack.notes, {rotate, one, report, author, commentsClosed:closed[lang], categoryVolunteering: volunteer, categoryCommunity: community});
+  Object.assign(pack.host, {label, hint});
+});
+
+// The About link and footer are available before the reader is downloaded.
+const scriptureHeadings = {
+  "en": {
+    "close": "Close Psalm 23",
+    "version": "New International Version · NIV (2011)",
+    "title": "Psalm 23"
+  },
+  "es": {
+    "close": "Cerrar Salmo 23",
+    "version": "Reina-Valera 1909 · RV1909",
+    "title": "Salmo 23"
+  },
+  "zh": {
+    "close": "关闭诗篇 23",
+    "version": "和合本 · 简体",
+    "title": "诗篇 23"
+  },
+  "zh-Hant": {
+    "close": "關閉詩篇 23",
+    "version": "和合本 · 繁體",
+    "title": "詩篇 23"
+  },
+  "ja": {
+    "close": "詩篇23を閉じる",
+    "version": "リビングバイブル · JCB (2016)",
+    "title": "詩篇23"
+  },
+  "ko": {
+    "close": "시편 23편 닫기",
+    "version": "현대인의 성경 · KLB (1985)",
+    "title": "시편 23편"
+  }
+};
+Object.entries(scriptureHeadings).forEach(([lang, heading]) => {
+  const pack = TRANSLATIONS[lang];
+  pack.psalm = heading;
+  pack.about.links.psalm = heading.title;
+  pack.about.p2 = pack.about.p2.replace(heading.title, "{psalm}");
 });

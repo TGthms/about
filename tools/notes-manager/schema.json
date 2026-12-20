@@ -55,6 +55,26 @@
               "name": "caption",
               "label": "Caption",
               "type": "text"
+            },
+            {
+              "name": "creator",
+              "label": "Creator",
+              "type": "string"
+            },
+            {
+              "name": "credit_url",
+              "label": "Source URL",
+              "type": "string"
+            },
+            {
+              "name": "rights",
+              "label": "Rights or license",
+              "type": "string"
+            },
+            {
+              "name": "permission_notes",
+              "label": "Private permission notes",
+              "type": "string"
             }
           ]
         },
@@ -121,6 +141,26 @@
               "name": "transcript",
               "label": "Transcript (optional)",
               "type": "text"
+            },
+            {
+              "name": "creator",
+              "label": "Creator",
+              "type": "string"
+            },
+            {
+              "name": "credit_url",
+              "label": "Source URL",
+              "type": "string"
+            },
+            {
+              "name": "rights",
+              "label": "Rights or license",
+              "type": "string"
+            },
+            {
+              "name": "permission_notes",
+              "label": "Private permission notes",
+              "type": "string"
             }
           ]
         },
@@ -210,6 +250,26 @@
                   "name": "caption",
                   "label": "Caption (optional)",
                   "type": "text"
+                },
+                {
+                  "name": "creator",
+                  "label": "Creator",
+                  "type": "string"
+                },
+                {
+                  "name": "credit_url",
+                  "label": "Source URL",
+                  "type": "string"
+                },
+                {
+                  "name": "rights",
+                  "label": "Rights or license",
+                  "type": "string"
+                },
+                {
+                  "name": "permission_notes",
+                  "label": "Private permission notes",
+                  "type": "string"
                 }
               ],
               "required": true,
@@ -593,13 +653,12 @@
     },
     {
       "name": "date",
-      "label": "Date",
+      "label": "Note date",
       "type": "date",
-      "required": true,
       "options": {
         "format": "yyyy-MM-dd"
       },
-      "description": "The date displayed on the note. It does not schedule publication; Publish saved changes releases it immediately."
+      "description": "The date readers see. Changing it takes effect when you publish your changes."
     },
     {
       "name": "language",
@@ -718,6 +777,78 @@
           ]
         }
       ]
+    },
+    {
+      "name": "current_line",
+      "label": "Currently",
+      "type": "string",
+      "options": {"maxlength": 160},
+      "description": "Optional public line above the carousel. The newest line expires 30 days after the note date. Birthday notes are excluded."
+    },
+    {
+      "name": "excerpt",
+      "label": "Homepage excerpt",
+      "type": "text",
+      "description": "Optional. Keep it to one sentence. The card uses the introduction when empty."
+    },
+    {
+      "name": "layout",
+      "label": "Reading layout",
+      "type": "select",
+      "default": "auto",
+      "options": {
+        "values": [
+          {
+            "name": "auto",
+            "label": "Automatic"
+          },
+          {
+            "name": "short",
+            "label": "Short update"
+          },
+          {
+            "name": "long",
+            "label": "Long article"
+          }
+        ]
+      }
+    },
+    {
+      "name": "likes",
+      "label": "Allow likes",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "hide_count",
+      "label": "Hide the public count on the page",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "comments",
+      "label": "Show comments",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "name": "read_only",
+      "label": "Close comments and keep existing replies visible",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "name": "comment_days",
+      "label": "Close comments after this many days",
+      "type": "number",
+      "description": "Optional. Counted from first publication. Existing comments stay visible."
+    },
+    {
+      "name": "original_first",
+      "label": "Prefer the original when a translation is missing",
+      "type": "boolean",
+      "default": false,
+      "description": "Otherwise try the other Chinese script and then English."
     },
     {
       "name": "highlight",

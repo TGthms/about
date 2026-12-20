@@ -43,3 +43,11 @@ button.danger-action{background:var(--danger);border-color:var(--danger);color:v
 .publication-stages li[data-state=failed] { color: var(--danger); font-weight: 600; }
 .publication-stages li[data-state=failed]:before { content: "×"; }
 .publication-controls { flex-wrap: wrap; }
+.language-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.language-actions select{flex:1 1 160px}
+.language-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.language-row small{display:block}
+.language-row+.language-actions{margin-top:12px}
+.category-translations {margin-top: 8px;}
+.category-translations summary {cursor:pointer; font-size:.875rem; padding:6px 0;}
+.category-translations label {display:grid; grid-template-columns:6em minmax(0,1fr); align-items:center; gap:8px; margin-top:6px; font-size:.875rem;}

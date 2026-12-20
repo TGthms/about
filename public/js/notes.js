@@ -1,16 +1,39 @@
+// Archive, carousel, story links and search share one language preference.
+function preferredNoteVersion(versions, lang, originalFirst) {
+  const match = versions.find(version => version.language === lang);
+  if (match || originalFirst) return match || versions[0];
+  const otherScript = {zh:'zh-Hant', 'zh-Hant':'zh'}[lang];
+  const related = otherScript && versions.find(version => version.language === otherScript);
+  return related || versions.find(version => version.language === 'en') || versions[0];
+}
+
 /* Small enhancements only: every note remains readable without JavaScript. */
 (function () {
   "use strict";
   var root = document.documentElement;
   var isPage = document.body.classList.contains("notes-page");
   var posterObserver;
+  const currentLine = document.querySelector('[data-current-until]');
+  if (currentLine && currentLine.dataset) {
+    const updateStatus = () => {
+      const remaining = Date.parse(currentLine.dataset.currentUntil) - Date.now();
+      currentLine.hidden = !(remaining > 0);
+      if (!currentLine.hidden) setTimeout(updateStatus, Math.min(remaining,2147483647));
+    };
+    updateStatus();
+  }
   var contentsObserver;
   var year = document.getElementById("year");
   if (year) year.textContent = String(new Date().getFullYear());
 
   /* Only the featured entrance beneath About adds this navigation context. */
   if (isPage && window.location && /(?:^|[?&])from=about(?:&|$)/.test(window.location.search || "")) {
-    document.querySelectorAll("[data-note-site-return]").forEach(function (link) { link.hidden = false; });
+    document.querySelectorAll("[data-note-site-return]").forEach(function (link) {
+      link.hidden = false;
+      var article = document.querySelector('[data-article-key]');
+      var key = article && article.dataset && article.dataset.articleKey;
+      if (key) link.href = '../index.html?note=' + key + '#notes';
+    });
     document.querySelectorAll("[data-note-version]").forEach(function (link) {
       var href = link.getAttribute("href");
       link.setAttribute("href", href + (href.indexOf("?") === -1 ? "?" : "&") + "from=about");
@@ -53,13 +76,27 @@
     document.querySelectorAll("[data-note-versions]").forEach(function (link) {
       try {
         var variants = JSON.parse(link.getAttribute("data-note-versions"));
-        var chosen = variants.filter(function (version) { return version.language === lang; })[0] || variants[0];
+        var chosen = preferredNoteVersion(variants, lang, link.hasAttribute('data-original-first'));
         if (!chosen) return;
-        link.setAttribute("href", chosen.href);
+        let destination = chosen.href;
+        if (link.classList && link.classList.contains('featured-card__story')) {
+          destination += '?from=' + link.closest('[data-project]').dataset.project;
+        }
+        link.setAttribute("href", destination);
         link.querySelectorAll("[data-note-title], [data-note-summary]").forEach(function (element) {
           element.textContent = element.hasAttribute("data-note-title") ? chosen.title : chosen.summary;
           element.lang = chosen.language;
         });
+        if (link.classList && link.classList.contains('notes-spotlight')) {
+          let languageTag = link.querySelector('.spotlight-language');
+          if (!languageTag) {
+            languageTag = document.createElement('span');
+            languageTag.className = 'spotlight-language';
+            link.querySelector('.notes-spotlight__date').append(languageTag);
+          }
+          languageTag.hidden = chosen.language === lang;
+          languageTag.textContent = Intl.DisplayNames ? new Intl.DisplayNames([lang], {type:'language'}).of(chosen.language) : chosen.language;
+        }
         var label = link.querySelector("[data-note-language-name]");
         if (label) {
           link.hreflang = chosen.language;
@@ -92,7 +129,13 @@
     document.querySelectorAll('[data-note-category]').forEach(function (element) {
       var key = element.getAttribute('data-note-category');
       var label = pack.notes['category' + key.charAt(0).toUpperCase() + key.slice(1)];
-      if (label) element.textContent = label;
+      if (!label) {
+        const original = element.dataset.categoryName || element.textContent;
+        element.dataset.categoryName = original;
+        const names = JSON.parse(element.dataset.categoryLabels || '{}');
+        label = names[lang] || pack.notes['category' + original] || original;
+      }
+      element.textContent = label;
     });
     if (isPage && document.body.getAttribute('data-notes-kind') === 'topic') {
       var category = document.querySelector('h1[data-note-category]');
@@ -193,4 +236,44 @@
       navigator.clipboard.writeText(url).then(function () { status.textContent = words.copied; }, failed);
     } else failed();
   });
+})();
+
+// Reading progress follows the writing, ending before reader responses.
+(function () {
+  const article = document.querySelector('article[data-article-key]');
+  if (!article || !article.dataset || !article.querySelector) return;
+  const body = article.querySelector('.note-body');
+  if (!body) return;
+  if (!article.querySelector('.note-duration') || window.SiteRuntime?.lightweight) return;
+  const line = document.createElement('div');
+  line.className = 'reading-line';
+  document.querySelector('.top-bar').append(line);
+  let scheduled = false;
+  function update() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      const end = body.getBoundingClientRect().bottom + scrollY - innerHeight;
+      line.style.transform = 'scaleX(' + Math.min(1, Math.max(0,scrollY / Math.max(1,end))) + ')';
+    });
+  }
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  if (window.ResizeObserver) new ResizeObserver(update).observe(body);
+  update();
+})();
+
+(function () {
+  const nav = document.querySelector('article .note-return');
+  if (!nav || !nav.dataset) return;
+  const from = new URLSearchParams(location.search).get('from');
+  const projects = {kit:'Kit', 'signal-lab':'Signal Lab', duskline:'duskline'};
+  if (!Object.hasOwn(projects,from)) return;
+  const link = document.createElement('a');
+  link.className = 'notes-back';
+  link.href = '../index.html#project-' + from;
+  link.textContent = '← ' + projects[from];
+  nav.prepend(link);
+  document.querySelectorAll('[data-note-version]').forEach(a => { a.href += '?from=' + from; });
 })();

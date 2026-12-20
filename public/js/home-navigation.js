@@ -11,6 +11,7 @@
   var sections = links.map(function (link) {
     return document.getElementById(link.getAttribute("href").slice(1));
   });
+  var interests = document.getElementById('interests');
   var queued = false;
   var navIsScrolled = null;
 
@@ -30,6 +31,7 @@
     sections.forEach(function (section, index) {
       if (section && section.getBoundingClientRect().top <= height + 48) current = index;
     });
+    if (current >= 0 && sections[current].id === 'notes' && interests && interests.getBoundingClientRect().top <= height + 48) current = 0;
     links.forEach(function (link, index) {
       if (index === current) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -50,3 +52,14 @@
   }
   update();
 })();
+
+if (window.IntersectionObserver && !document.documentElement.hasAttribute('data-lightweight')) {
+  const reveals = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .35) continue;
+      entry.target.classList.add('project-in-view');
+      reveals.unobserve(entry.target);
+    }
+  }, {threshold:.35});
+  document.querySelectorAll('[data-project="kit"],[data-project="signal-lab"],[data-project="duskline"]').forEach(card => reveals.observe(card));
+}

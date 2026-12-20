@@ -6,8 +6,8 @@ window.LEGAL_DOCUMENTS.privacy = {
     "metaDesc": "How Tim G’s personal hub handles privacy, local preferences, and contact information.",
     "label": "Legal",
     "title": "Privacy Policy",
-    "updated": "Last updated: November 8, 2026",
-    "intro": "This Privacy Policy explains what information is handled when you visit this personal hub website (the “Site”), how on-device preferences work, and how to contact the Site operator with questions.",
+    "updated": "Last updated: December 19, 2026",
+    "intro": "You can read without an account. Preferences stay on your device. Likes use a random key and comments are public. Cloudflare and GitHub deliver this site.",
     "sections": [
       {
         "id": "overview",
@@ -25,7 +25,7 @@ window.LEGAL_DOCUMENTS.privacy = {
           "Information you choose to send. If you email contact.timg@icloud.com (or another address I publish), I receive the contents of that message, which may include your email address, name, and message body. That information is used to respond and, where reasonably necessary, to retain a record of the correspondence.",
           "Preferences and game records. The Site stores a few settings on your device, as listed below. The Site does not upload these stored values to an operator-run personal-data database.",
           "Hosting and delivery. Cloudflare and GitHub Pages deliver the public Site, depending on the address you use. Their infrastructure may process IP addresses, request times, browser and device information, and referring URLs for delivery, security, and operation. GitHub states that GitHub Pages logs visitor IP addresses for security. Provider retention and processing are governed by their own policies.",
-          "Analytics and performance. Where enabled by the host, including on t-g.pages.dev, Cloudflare Web Analytics / real user monitoring (RUM) sends page URLs, referrers, and browser performance measurements to Cloudflare. Availability can differ between hosts and configurations. Cloudflare documents that its RUM beacon does not use cookies or browser storage, and that source IP addresses received with beacon requests are discarded at its edge rather than stored in RUM databases or logs. This is separate from ordinary hosting security logs. I do not use advertising trackers or behavioral profiling. Details: https://developers.cloudflare.com/speed/observatory/rum-beacon/",
+          "Analytics and performance. Where enabled by the host, including on timgong.me and t-g.pages.dev, Cloudflare Web Analytics / real user monitoring (RUM) sends page URLs, referrers, and browser performance measurements to Cloudflare. Availability can differ between hosts and configurations. Cloudflare documents that its RUM beacon does not use cookies or browser storage, and that source IP addresses received with beacon requests are discarded at its edge rather than stored in RUM databases or logs. This is separate from ordinary hosting security logs. I do not use advertising trackers or behavioral profiling. Details: https://developers.cloudflare.com/speed/observatory/rum-beacon/",
           "GitHub preview. Opening, focusing, or hovering over the GitHub card loads a public contribution snapshot and profile image served by this Site. The snapshot is refreshed periodically from GitHub, rather than requesting a contribution service from your browser. Following the profile link opens GitHub under its own policy.",
           "Media and fonts. Images, display fonts, and the erhu performance video are served by this Site. On supported connections, approaching or showing interest in the erhu section can preload its image and video. Lightweight browsing and reported data-saver or very slow connections skip automatic video preloading. These are ordinary requests to the Site’s host."
         ]
@@ -82,6 +82,11 @@ window.LEGAL_DOCUMENTS.privacy = {
               "Until changed or cleared"
             ],
             [
+              "Notes auto-rotation",
+              "Local storage",
+              "Until changed or cleared"
+            ],
+            [
               "Project-link host preference",
               "Local storage",
               "Until changed or cleared"
@@ -116,7 +121,8 @@ window.LEGAL_DOCUMENTS.privacy = {
           "On-device settings and caches follow the lifetimes in the table above. Your browser controls its storage and session restoration.",
           "Email is kept only as long as reasonably needed to respond and manage correspondence, unless a longer period is required by law.",
           "Notes may stay public until changed or withdrawn. Birthday Notes are listed for 24 hours after first publication; afterward, the author’s selected setting either keeps the direct link available or removes the article from the Site. Removal or withdrawal does not guarantee deletion of copies already saved by readers, feed services, caches, or public repository history. Private originals and backups may remain.",
-          "Hosting, analytics, email, and other providers apply their own retention practices to information held in their systems."
+          "Hosting, analytics, email, and other providers apply their own retention practices to information held in their systems.",
+          "Comments can stay online until removed. To request removal, use Report or email me with the article and comment. Removal clears the stored name and message. Technical records such as IDs, dates and submission keys may remain, even after an article is withdrawn. Like totals count browser keys, so a person can appear more than once across devices or addresses."
         ]
       },
       {
@@ -172,8 +178,8 @@ window.LEGAL_DOCUMENTS.privacy = {
     "metaDesc": "Tratamiento de la información, preferencias locales y datos de contacto en el sitio personal de Tim G.",
     "label": "Legal",
     "title": "Política de privacidad",
-    "updated": "Última actualización: 8 de noviembre de 2026",
-    "intro": "La presente Política de privacidad explica qué información se trata cuando usted visita este sitio personal (el «Sitio»), cómo funcionan las preferencias en su dispositivo y cómo puede ponerse en contacto con el operador del Sitio.",
+    "updated": "Última actualización: 19 de diciembre de 2026",
+    "intro": "Puedes leer sin cuenta. Las preferencias se guardan en tu dispositivo. Los Me gusta usan una clave aleatoria y los comentarios son públicos. Cloudflare y GitHub sirven este sitio.",
     "sections": [
       {
         "id": "overview",
@@ -191,7 +197,7 @@ window.LEGAL_DOCUMENTS.privacy = {
           "Información que usted decide enviar. Si escribe a contact.timg@icloud.com (u otra dirección que publique), recibo el contenido del mensaje, que puede incluir su dirección de correo electrónico, nombre y cuerpo del mensaje. Dicha información se utiliza para responder y, cuando resulte razonablemente necesario, para conservar un registro de la correspondencia.",
           "Preferencias y récords del juego. El Sitio guarda algunos ajustes en tu dispositivo, indicados en la tabla siguiente. El Sitio no envía esos valores a una base de datos personales gestionada por mí.",
           "Alojamiento y distribución. Cloudflare y GitHub Pages sirven el Sitio público según la dirección que utilices. Su infraestructura puede tratar direcciones IP, horas de solicitud, información del navegador y dispositivo, y URL de referencia para distribuir y proteger el Sitio y mantener su funcionamiento. GitHub indica que GitHub Pages registra las IP de los visitantes por seguridad. Cada proveedor aplica sus propias políticas de tratamiento y conservación.",
-          "Analítica y rendimiento. Cuando el alojamiento lo habilita, incluido t-g.pages.dev, Cloudflare Web Analytics y la monitorización de usuarios reales (RUM) envían a Cloudflare las URL de las páginas, las páginas de referencia y métricas de rendimiento del navegador. Su disponibilidad puede variar según el alojamiento y la configuración. Cloudflare documenta que su baliza RUM no utiliza cookies ni almacenamiento del navegador y que descarta las IP de origen en su red perimetral sin guardarlas en bases de datos o registros de RUM. Esto es distinto de los registros de seguridad del alojamiento. No utilizo rastreadores publicitarios ni perfiles de comportamiento. Más información: https://developers.cloudflare.com/speed/observatory/rum-beacon/",
+          "Analítica y rendimiento. Cuando el alojamiento lo habilita, incluidos timgong.me y t-g.pages.dev, Cloudflare Web Analytics y la monitorización de usuarios reales (RUM) envían a Cloudflare las URL de las páginas, las páginas de referencia y métricas de rendimiento del navegador. Su disponibilidad puede variar según el alojamiento y la configuración. Cloudflare documenta que su baliza RUM no utiliza cookies ni almacenamiento del navegador y que descarta las IP de origen en su red perimetral sin guardarlas en bases de datos o registros de RUM. Esto es distinto de los registros de seguridad del alojamiento. No utilizo rastreadores publicitarios ni perfiles de comportamiento. Más información: https://developers.cloudflare.com/speed/observatory/rum-beacon/",
           "Vista previa de GitHub. Al abrir, enfocar o pasar el cursor por la tarjeta de GitHub, se cargan un resumen público de contribuciones y una imagen de perfil servidos por este Sitio. El resumen se actualiza periódicamente desde GitHub; tu navegador no consulta un servicio de contribuciones externo. El enlace al perfil abre GitHub, sujeto a su propia política.",
           "Contenido multimedia y fuentes. Este Sitio sirve las imágenes, las fuentes y el vídeo de erhu. En conexiones compatibles, acercarte a la sección de erhu o mostrar interés puede precargar su imagen y vídeo. El modo ligero y las conexiones que indican ahorro de datos o una velocidad muy baja omiten la precarga automática del vídeo. Son solicitudes normales al alojamiento del Sitio."
         ]
@@ -248,6 +254,11 @@ window.LEGAL_DOCUMENTS.privacy = {
               "Hasta cambiarlo o borrarlo"
             ],
             [
+              "Rotación de notas",
+              "Almacenamiento local",
+              "Hasta cambiarlo o borrarlo"
+            ],
+            [
               "Alojamiento preferido para los proyectos",
               "Almacenamiento local",
               "Hasta cambiarlo o borrarlo"
@@ -282,7 +293,8 @@ window.LEGAL_DOCUMENTS.privacy = {
           "Los ajustes y cachés del dispositivo siguen los plazos de la tabla. Tu navegador controla el almacenamiento y la restauración de sesiones.",
           "Conservo los correos solo durante el tiempo razonablemente necesario para responder y gestionar la correspondencia, salvo que la ley exija más tiempo.",
           "Las notas pueden permanecer públicas hasta modificarlas o retirarlas. Las notas de cumpleaños aparecen en los listados durante 24 horas desde su primera publicación; después, el ajuste del autor conserva el enlace directo o retira el artículo del Sitio. Retirarlo no garantiza borrar las copias de lectores, servicios RSS, cachés o el historial del repositorio público. Los originales privados y las copias de seguridad pueden conservarse.",
-          "Los proveedores de alojamiento, analítica, correo y otros servicios aplican sus propios plazos de conservación a la información en sus sistemas."
+          "Los proveedores de alojamiento, analítica, correo y otros servicios aplican sus propios plazos de conservación a la información en sus sistemas.",
+          "Los comentarios pueden permanecer hasta que se eliminen. Para solicitarlo, usa Denunciar o envíame el artículo y comentario por correo. Se borran el nombre y el mensaje. Pueden conservarse identificadores, fechas y claves de envío, incluso tras retirar la nota. Una persona puede contar varias veces en Me gusta al usar distintos dispositivos o dominios."
         ]
       },
       {
@@ -338,8 +350,8 @@ window.LEGAL_DOCUMENTS.privacy = {
     "metaDesc": "Tim G 个人主页对个人信息、本地偏好及联系方式的处理说明。",
     "label": "法律信息",
     "title": "隐私政策",
-    "updated": "最后更新：2026年11月8日",
-    "intro": "本隐私政策说明您访问本个人主页网站（以下简称“本网站”）时会处理哪些信息、设备端偏好如何运作，以及如何就本政策联系网站运营者。",
+    "updated": "最后更新：2026年12月19日",
+    "intro": "无需注册即可阅读。偏好保存在设备上，点赞使用随机密钥，评论公开可见。网站由 Cloudflare 和 GitHub 提供托管服务。",
     "sections": [
       {
         "id": "overview",
@@ -357,7 +369,7 @@ window.LEGAL_DOCUMENTS.privacy = {
           "您主动发送的信息。如您向 contact.timg@icloud.com（或本人公布的其他地址）发送电子邮件，本人将收到该邮件所载内容，其中可能包括您的电子邮箱地址、姓名及正文。该等信息仅用于回复，并在合理必要时保留通信记录。",
           "偏好与游戏记录。本网站会在你的设备上保存下表所列的少量设置，不会将这些存储值上传到由我运营的个人信息数据库。",
           "托管与内容传送。本网站的公开页面由 Cloudflare 和 GitHub Pages 提供，具体取决于访问地址。服务商可能为内容传送、安全与运行处理 IP 地址、请求时间、浏览器和设备信息及来源网址。GitHub 说明 GitHub Pages 会出于安全目的记录访客 IP。各服务商依照自身政策处理和保留其系统内的数据。",
-          "分析与性能。在托管服务启用时（包括 t-g.pages.dev），Cloudflare Web Analytics／真实用户监测（RUM）会向 Cloudflare 发送页面网址、来源网址及浏览器性能指标。不同访问地址和配置下的启用情况可能不同。Cloudflare 说明其 RUM 信标不使用 Cookie 或浏览器存储，并会在边缘网络丢弃信标请求携带的来源 IP，而不将其存入 RUM 数据库或日志。这与托管服务的一般安全日志不同。我不使用广告追踪或行为画像。详情：https://developers.cloudflare.com/speed/observatory/rum-beacon/",
+          "分析与性能。在托管服务启用时（包括 timgong.me 和 t-g.pages.dev），Cloudflare Web Analytics／真实用户监测（RUM）会向 Cloudflare 发送页面网址、来源网址及浏览器性能指标。不同访问地址和配置下的启用情况可能不同。Cloudflare 说明其 RUM 信标不使用 Cookie 或浏览器存储，并会在边缘网络丢弃信标请求携带的来源 IP，而不将其存入 RUM 数据库或日志。这与托管服务的一般安全日志不同。我不使用广告追踪或行为画像。详情：https://developers.cloudflare.com/speed/observatory/rum-beacon/",
           "GitHub 预览。打开、聚焦或悬停 GitHub 卡片时，会从本网站加载公开贡献数据的快照和头像。快照会定期从 GitHub 更新，而非由你的浏览器向第三方贡献服务请求。点击个人主页链接后，将访问 GitHub 并适用其政策。",
           "媒体与字体。图片、显示字体和二胡演奏视频由本网站提供。在支持的连接上，接近二胡部分或表现出查看意图时，浏览器可能预加载图片和视频。轻量浏览模式，以及浏览器报告的节省流量或极慢连接，会跳过自动视频预加载。这些均为发送至网站托管服务的一般请求。"
         ]
@@ -414,6 +426,11 @@ window.LEGAL_DOCUMENTS.privacy = {
               "直到修改或清除"
             ],
             [
+              "随记自动轮播",
+              "本地存储",
+              "直到修改或清除"
+            ],
+            [
               "项目链接的主站／备用站偏好",
               "本地存储",
               "直到修改或清除"
@@ -448,7 +465,8 @@ window.LEGAL_DOCUMENTS.privacy = {
           "设备上的设置与缓存遵循上表所列时间。存储及会话恢复由你的浏览器管理。",
           "邮件仅保留至回复与管理往来所合理需要的时间，法律另有要求的除外。",
           "随记可能持续公开，直到修改或撤下。生日随记自首次发布起展示在列表中 24 小时；之后，作者选择的设置会保留直达链接，或从网站移除文章。移除或撤下不保证删除读者、订阅服务、缓存或公开仓库历史中已保存的副本。私人原稿和备份可能继续保留。",
-          "托管、分析、邮件等服务商对其系统内的信息适用各自的保留规则。"
+          "托管、分析、邮件等服务商对其系统内的信息适用各自的保留规则。",
+          "评论可一直保留至删除。如需删除，请点击举报或发邮件注明文章和评论。删除会清空姓名和正文。即使撤下文章，编号、日期和提交密钥等技术记录仍可能保留。同一人使用不同设备或域名点赞可能重复计数。"
         ]
       },
       {
@@ -504,8 +522,8 @@ window.LEGAL_DOCUMENTS.privacy = {
     "metaDesc": "Tim G の個人向けサイトにおける情報の取扱い、端末上の設定、およびお問い合わせ方法について。",
     "label": "法的情報",
     "title": "プライバシーポリシー",
-    "updated": "最終更新日：2026年11月8日",
-    "intro": "本プライバシーポリシーは、本個人向けハブウェブサイト（以下「本サイト」）への訪問に際し、情報がどのように収集、利用、開示および保存されるか、端末上の設定がどのように機能するか、ならびに本サイト運営者へのお問い合わせ方法を定めるものです。",
+    "updated": "最終更新日：2026年12月19日",
+    "intro": "登録なしで読めます。設定は端末に保存され、いいねにはランダムなキーを使います。コメントは公開されます。配信は Cloudflare と GitHub が担います。",
     "sections": [
       {
         "id": "overview",
@@ -523,7 +541,7 @@ window.LEGAL_DOCUMENTS.privacy = {
           "お客様が自ら送信する情報。contact.timg@icloud.com（または私が公表する他のアドレス）宛てに電子メールを送信された場合、私は当該メッセージの内容（電子メールアドレス、氏名、本文等を含み得ます）を受領します。当該情報は返信のため、および合理的に必要な範囲で通信記録を保持するために利用します。",
           "設定とゲーム記録。下の表に記載した少数の設定を端末に保存します。本サイトがその保存値を私の運営する個人情報データベースへ送信することはありません。",
           "ホスティングと配信。公開サイトは、アクセス先に応じてCloudflareまたはGitHub Pagesから配信されます。これらの基盤では、配信、安全性、運用のためにIPアドレス、リクエスト時刻、ブラウザー・端末情報、参照元URLを処理する場合があります。GitHubは、GitHub Pagesが安全性のために訪問者のIPを記録すると説明しています。各社のシステム内の処理・保存には各社のポリシーが適用されます。",
-          "アクセス解析と性能。t-g.pages.devを含め、ホスト側で有効な場合、Cloudflare Web Analytics／リアルユーザーモニタリング（RUM）はページURL、参照元URL、ブラウザーの性能測定値をCloudflareへ送信します。有効かどうかはホストや設定により異なります。Cloudflareの説明では、RUMビーコンはCookieやブラウザーの保存領域を使わず、リクエストの送信元IPはエッジで破棄され、RUMのデータベースやログには保存されません。通常のホスティングのセキュリティログとは別の仕組みです。広告トラッカーや行動プロファイリングは使用しません。詳細：https://developers.cloudflare.com/speed/observatory/rum-beacon/",
+          "アクセス解析と性能。timgong.meとt-g.pages.devを含め、ホスト側で有効な場合、Cloudflare Web Analytics／リアルユーザーモニタリング（RUM）はページURL、参照元URL、ブラウザーの性能測定値をCloudflareへ送信します。有効かどうかはホストや設定により異なります。Cloudflareの説明では、RUMビーコンはCookieやブラウザーの保存領域を使わず、リクエストの送信元IPはエッジで破棄され、RUMのデータベースやログには保存されません。通常のホスティングのセキュリティログとは別の仕組みです。広告トラッカーや行動プロファイリングは使用しません。詳細：https://developers.cloudflare.com/speed/observatory/rum-beacon/",
           "GitHubプレビュー。GitHubカードを開く、フォーカスする、またはポインターを重ねると、このサイトから公開貢献データのスナップショットとプロフィール画像を読み込みます。データはGitHubから定期的に更新され、訪問者のブラウザーから外部の貢献データサービスへ問い合わせることはありません。プロフィールのリンク先ではGitHubのポリシーが適用されます。",
           "メディアとフォント。画像、表示用フォント、二胡の演奏動画はこのサイトから配信します。対応する接続環境では、二胡のセクションに近づいたり閲覧の意図を示したりすると、画像や動画を先読みする場合があります。軽量表示や、ブラウザーが通信量節約・非常に低速な接続を報告する場合、自動の動画先読みは行いません。いずれもサイトのホストへの通常のリクエストです。"
         ]
@@ -580,6 +598,11 @@ window.LEGAL_DOCUMENTS.privacy = {
               "変更または消去するまで"
             ],
             [
+              "ノートの自動切替",
+              "ローカルストレージ",
+              "変更または消去するまで"
+            ],
+            [
               "プロジェクトの主・予備ホスト設定",
               "ローカルストレージ",
               "変更または消去するまで"
@@ -614,7 +637,8 @@ window.LEGAL_DOCUMENTS.privacy = {
           "端末内の設定とキャッシュは上の表の期間に従います。保存とセッション復元はブラウザーが管理します。",
           "メールは返信ややり取りの管理に合理的に必要な期間のみ保存します。法律で長期保存が求められる場合はその限りではありません。",
           "ノートは変更・撤回するまで公開される場合があります。誕生日ノートは初回公開から24時間一覧に表示され、その後は著者の設定により直接リンクを維持するか記事をサイトから削除します。削除・撤回しても、読者、フィードサービス、キャッシュ、公開リポジトリの履歴に保存されたコピーの削除は保証できません。非公開の原稿やバックアップは残る場合があります。",
-          "ホスティング、解析、メールなどの提供元は、自社のシステム内の情報に独自の保存方針を適用します。"
+          "ホスティング、解析、メールなどの提供元は、自社のシステム内の情報に独自の保存方針を適用します。",
+          "コメントは削除まで公開される場合があります。削除は報告ボタンかメールで記事とコメントを指定して依頼できます。削除すると名前と本文が消去されます。記事の取り下げ後も ID、日時、送信キーなどは残る場合があります。複数の端末やドメインでは同じ人のいいねが複数回数えられます。"
         ]
       },
       {
@@ -666,7 +690,7 @@ window.LEGAL_DOCUMENTS.privacy = {
     ]
   },
   "zh-Hant": {
-    "intro": "本隱私政策說明您瀏覽本個人主頁網站（以下簡稱“本網站”）時會處理哪些資訊、裝置端偏好如何運作，以及如何就本政策聯絡網站營運者。",
+    "intro": "無需註冊即可閱讀。偏好保存在裝置上，按讚使用隨機金鑰，留言公開可見。網站由 Cloudflare 和 GitHub 提供託管服務。",
     "label": "法律資訊",
     "metaDesc": "Tim G 個人主頁對個人資訊、本地偏好及聯絡方式的處理說明。",
     "metaTitle": "隱私政策 — Tim G",
@@ -686,7 +710,7 @@ window.LEGAL_DOCUMENTS.privacy = {
           "您主動發送的資訊。如您向 contact.timg@icloud.com（或本人公佈的其他地址）發送電子郵件，本人將收到該郵件所載內容，其中可能包括您的電子郵箱地址、姓名及正文。該等資訊僅用於回復，並在合理必要時保留通信記錄。",
           "偏好設定與遊戲紀錄。本網站會在你的裝置上儲存下表所列的少量設定，不會將這些儲存值上傳至由我營運的個人資訊資料庫。",
           "託管與內容傳送。本網站的公開網頁由 Cloudflare 和 GitHub Pages 提供，實際服務取決於造訪地址。服務商可能為內容傳送、安全與運作處理 IP 位址、請求時間、瀏覽器和裝置資訊及來源網址。GitHub 說明 GitHub Pages 會基於安全目的記錄訪客 IP。各服務商依照自身政策處理和保留其系統內的資料。",
-          "分析與效能。在託管服務啟用時（包括 t-g.pages.dev），Cloudflare Web Analytics／真實使用者監測（RUM）會向 Cloudflare 傳送網頁網址、來源網址及瀏覽器效能指標。不同造訪地址和設定下的啟用情況可能不同。Cloudflare 說明其 RUM 信標不使用 Cookie 或瀏覽器儲存空間，並會在邊緣網路捨棄信標請求攜帶的來源 IP，不將其存入 RUM 資料庫或日誌。這與託管服務的一般安全日誌不同。我不使用廣告追蹤或行為剖析。詳情：https://developers.cloudflare.com/speed/observatory/rum-beacon/",
+          "分析與效能。在託管服務啟用時（包括 timgong.me 和 t-g.pages.dev），Cloudflare Web Analytics／真實使用者監測（RUM）會向 Cloudflare 傳送網頁網址、來源網址及瀏覽器效能指標。不同造訪地址和設定下的啟用情況可能不同。Cloudflare 說明其 RUM 信標不使用 Cookie 或瀏覽器儲存空間，並會在邊緣網路捨棄信標請求攜帶的來源 IP，不將其存入 RUM 資料庫或日誌。這與託管服務的一般安全日誌不同。我不使用廣告追蹤或行為剖析。詳情：https://developers.cloudflare.com/speed/observatory/rum-beacon/",
           "GitHub 預覽。開啟、聚焦或將游標停在 GitHub 卡片時，會從本網站載入公開貢獻資料的快照與頭像。快照會定期從 GitHub 更新，而非由你的瀏覽器向第三方貢獻服務請求。點選個人頁面連結後，將造訪 GitHub 並適用其政策。",
           "媒體與字型。圖片、顯示字型和二胡演奏影片由本網站提供。在支援的連線上，接近二胡部分或表現出查看意圖時，瀏覽器可能預先載入圖片和影片。輕量瀏覽模式，以及瀏覽器回報的節省流量或極慢連線，會略過自動影片預載。這些均為傳送至網站託管服務的一般請求。"
         ],
@@ -744,6 +768,11 @@ window.LEGAL_DOCUMENTS.privacy = {
               "直到變更或清除"
             ],
             [
+              "隨記自動輪播",
+              "本機儲存空間",
+              "直到變更或清除"
+            ],
+            [
               "專案連結的主站／備用站偏好",
               "本機儲存空間",
               "直到變更或清除"
@@ -777,7 +806,8 @@ window.LEGAL_DOCUMENTS.privacy = {
           "裝置上的設定與快取遵循上表所列時間。儲存與工作階段還原由你的瀏覽器管理。",
           "郵件僅保留至回覆與管理往來所合理需要的時間，法律另有要求的除外。",
           "隨記可能持續公開，直到修改或撤下。生日隨記自首次發布起顯示在列表中 24 小時；之後，作者選擇的設定會保留直接連結，或從網站移除文章。移除或撤下不保證刪除讀者、訂閱服務、快取或公開儲存庫歷史中已儲存的副本。私人原稿和備份可能繼續保留。",
-          "託管、分析、郵件等服務商對其系統內的資訊適用各自的保留規則。"
+          "託管、分析、郵件等服務商對其系統內的資訊適用各自的保留規則。",
+          "留言可保留至移除。如需移除，請點選檢舉或寄信註明文章和留言。移除會清空姓名和內文。即使撤下文章，編號、日期和提交金鑰等技術紀錄仍可能保留。同一人使用不同裝置或網域按讚可能重複計數。"
         ],
         "title": "保存期限"
       },
@@ -829,15 +859,15 @@ window.LEGAL_DOCUMENTS.privacy = {
       }
     ],
     "title": "隱私政策",
-    "updated": "最後更新：2026年11月8日"
+    "updated": "最後更新：2026年12月19日"
   },
   "ko": {
     "metaTitle": "개인정보 처리방침 — Tim G",
     "metaDesc": "Tim G의 개인 웹사이트에서 개인정보, 기기 내 환경설정, 연락처 정보를 처리하는 방식입니다.",
     "label": "법적 안내",
     "title": "개인정보 처리방침",
-    "updated": "최종 수정일: 2026년 11월 8일",
-    "intro": "이 개인정보 처리방침은 개인 웹사이트(이하 ‘사이트’)를 방문할 때 어떤 정보가 처리되는지, 기기에 저장되는 환경설정이 어떻게 작동하는지, 질문이 있을 때 운영자에게 어떻게 연락할 수 있는지 설명합니다.",
+    "updated": "최종 수정일: 2026년 12월 19일",
+    "intro": "계정 없이 읽을 수 있습니다. 설정은 기기에 저장되며 좋아요에는 무작위 키를 씁니다. 댓글은 공개됩니다. Cloudflare와 GitHub가 사이트를 제공합니다.",
     "sections": [
       {
         "id": "overview",
@@ -855,7 +885,7 @@ window.LEGAL_DOCUMENTS.privacy = {
           "직접 보내는 정보. contact.timg@icloud.com 또는 제가 공개한 다른 주소로 이메일을 보내면, 이메일 주소, 이름, 메시지 본문 등이 포함된 내용을 받게 됩니다. 이 정보는 답변을 보내고, 합리적으로 필요한 경우 서신 기록을 보관하는 데 사용합니다.",
           "설정과 게임 기록. 아래 표의 몇 가지 설정을 기기에 저장합니다. 사이트는 이 저장값을 제가 운영하는 개인정보 데이터베이스로 전송하지 않습니다.",
           "호스팅과 전송. 접속 주소에 따라 Cloudflare와 GitHub Pages가 공개 사이트를 제공합니다. 이들의 시스템은 전송, 보안, 운영을 위해 IP 주소, 요청 시각, 브라우저·기기 정보, 유입 경로 URL을 처리할 수 있습니다. GitHub는 GitHub Pages가 보안을 위해 방문자 IP를 기록한다고 설명합니다. 각 제공업체 시스템의 처리와 보관에는 해당 업체의 방침이 적용됩니다.",
-          "분석 및 성능. t-g.pages.dev를 포함해 호스트가 활성화한 경우 Cloudflare Web Analytics와 실제 사용자 모니터링(RUM)은 페이지 URL, 유입 경로, 브라우저 성능 측정값을 Cloudflare로 전송합니다. 호스트와 설정에 따라 활성화 여부가 다를 수 있습니다. Cloudflare에 따르면 RUM 비콘은 쿠키나 브라우저 저장소를 사용하지 않으며, 비콘 요청의 발신 IP는 엣지에서 폐기되고 RUM 데이터베이스나 로그에 저장되지 않습니다. 이는 일반 호스팅 보안 로그와 별개입니다. 광고 추적이나 행동 프로파일링은 사용하지 않습니다. 자세한 내용: https://developers.cloudflare.com/speed/observatory/rum-beacon/",
+          "분석 및 성능. timgong.me와 t-g.pages.dev를 포함해 호스트가 활성화한 경우 Cloudflare Web Analytics와 실제 사용자 모니터링(RUM)은 페이지 URL, 유입 경로, 브라우저 성능 측정값을 Cloudflare로 전송합니다. 호스트와 설정에 따라 활성화 여부가 다를 수 있습니다. Cloudflare에 따르면 RUM 비콘은 쿠키나 브라우저 저장소를 사용하지 않으며, 비콘 요청의 발신 IP는 엣지에서 폐기되고 RUM 데이터베이스나 로그에 저장되지 않습니다. 이는 일반 호스팅 보안 로그와 별개입니다. 광고 추적이나 행동 프로파일링은 사용하지 않습니다. 자세한 내용: https://developers.cloudflare.com/speed/observatory/rum-beacon/",
           "GitHub 미리보기. GitHub 카드를 열거나, 포커스를 두거나, 마우스를 올리면 이 사이트에서 제공하는 공개 기여 내역의 스냅샷과 프로필 사진을 불러옵니다. 스냅샷은 GitHub에서 정기적으로 갱신되며, 방문자의 브라우저가 외부 기여 내역 서비스에 요청하지 않습니다. 프로필 링크를 열면 GitHub로 이동하며 해당 방침이 적용됩니다.",
           "미디어와 글꼴. 이미지, 표시용 글꼴, 얼후 연주 영상은 이 사이트에서 제공합니다. 지원되는 연결에서는 얼후 영역에 가까이 가거나 관심을 표시하면 이미지와 영상을 미리 불러올 수 있습니다. 경량 모드와 브라우저가 데이터 절약 또는 매우 느린 연결을 보고한 경우에는 영상을 자동으로 미리 불러오지 않습니다. 모두 사이트 호스트에 보내는 일반적인 요청입니다."
         ]
@@ -912,6 +942,11 @@ window.LEGAL_DOCUMENTS.privacy = {
               "변경하거나 삭제할 때까지"
             ],
             [
+              "노트 자동 전환",
+              "로컬 저장소",
+              "변경하거나 삭제할 때까지"
+            ],
+            [
               "프로젝트 기본·예비 호스트 설정",
               "로컬 저장소",
               "변경하거나 삭제할 때까지"
@@ -946,7 +981,8 @@ window.LEGAL_DOCUMENTS.privacy = {
           "기기 내 설정과 캐시는 위 표의 기간을 따릅니다. 저장소와 세션 복원은 브라우저가 관리합니다.",
           "이메일은 답변과 연락 관리에 합리적으로 필요한 기간에만 보관하며, 법률이 더 긴 기간을 요구하면 그에 따릅니다.",
           "노트는 수정하거나 철회할 때까지 공개될 수 있습니다. 생일 노트는 최초 게시 후 24시간 동안 목록에 표시되며, 이후 작성자의 설정에 따라 직접 링크를 유지하거나 사이트에서 글을 제거합니다. 제거하거나 철회해도 독자, 피드 서비스, 캐시, 공개 저장소 이력에 이미 보관된 사본의 삭제를 보장할 수 없습니다. 비공개 원본과 백업은 남아 있을 수 있습니다.",
-          "호스팅, 분석, 이메일 등 제공업체는 자체 시스템의 정보에 각자의 보관 정책을 적용합니다."
+          "호스팅, 분석, 이메일 등 제공업체는 자체 시스템의 정보에 각자의 보관 정책을 적용합니다.",
+          "댓글은 삭제 전까지 공개될 수 있습니다. 신고 또는 이메일로 글과 댓글을 알려 삭제를 요청하세요. 삭제 시 이름과 본문은 지워집니다. 글을 내린 뒤에도 ID, 날짜, 제출 키 등은 남을 수 있습니다. 다른 기기나 도메인을 사용하면 한 사람이 좋아요 수에 여러 번 포함될 수 있습니다."
         ]
       },
       {

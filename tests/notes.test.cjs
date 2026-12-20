@@ -133,7 +133,7 @@ test('entrance and archive choose only an available published language and fall 
  const variants=[{language:'en',title:'Original',summary:'Hello',href:'notes/one.html'},{language:'zh',title:'随记',summary:'你好',href:'notes/one.zh.html'}];
  let language='zh',update;
  const title={hasAttribute:()=>true},summary={hasAttribute:()=>false};
- const link={href:'',getAttribute:()=>JSON.stringify(variants),setAttribute(k,v){this[k]=v;},querySelectorAll:()=>[title,summary],querySelector:()=>null};
+ const link={href:'',hasAttribute:()=>false,getAttribute:()=>JSON.stringify(variants),setAttribute(k,v){this[k]=v;},querySelectorAll:()=>[title,summary],querySelector:()=>null};
  const document={body:{classList:{contains:()=>false}},documentElement:{lang:'zh',getAttribute:()=>language},getElementById:()=>null,
    querySelector:()=>null,querySelectorAll:s=>s==='[data-note-versions]'?[link]:[],addEventListener(){}};
  class Observer {constructor(callback){update=callback;}observe(){}}

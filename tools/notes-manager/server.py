@@ -206,7 +206,7 @@ class Workspace:
                 items.append({'path': relative, 'title': notes.title(value), 'date': value.get('date', ''),
                               'language': value.get('language', 'en'), 'categories': value.get('categories', []),
                               'search': notes.plain(' '.join([str(value.get('body', ''))] + [str(b.get('body') or b.get('text') or b.get('caption') or '') for b in value.get('blocks', [])]))[:20000],
-                              'status': self.status(relative, value)})
+                              'status': self.status(relative, value), 'birthday': notes.is_birthday(value)})
             except (ValueError, OSError, KeyError):
                 items.append({'path': relative, 'title': path.stem, 'status': 'Needs attention', 'date': ''})
         return sorted(items, key=lambda v: (v['date'], v['path']), reverse=True)
@@ -455,7 +455,7 @@ class Workspace:
                 if json.loads(recovery.read_text()).get('document') == value: recovery.unlink()
             return {'etag': digest(raw), 'status': self.status(relative, value), 'saved': stamp()}
 
-    def create(self, title='', date=None, value=None):
+    def create(self, title='', date=None, value=None, language='en'):
         with self.writing():
             key = secrets.token_hex(4)
             date = date or dt.datetime.now().astimezone().date().isoformat()
@@ -463,7 +463,8 @@ class Workspace:
             except ValueError: raise Problem('Choose a valid date.')
             stem = re.sub('[^a-z0-9]+', '-', str(title).lower()).strip('-')[:60].rstrip('-') or 'note'
             relative = 'notes/' + date + '-' + key + '.json'
-            doc = copy.deepcopy(value) if value else {'title': str(title)[:160], 'date': date, 'language': 'en', 'body': '', 'blocks': [],
+            if not value and language not in notes.authoring.LANGUAGES: raise Problem('Choose an available main language.')
+            doc = copy.deepcopy(value) if value else {'title': str(title)[:160], 'date': date, 'language': language, 'body': '', 'blocks': [],
                 'categories': [], 'translations': [], 'font': 'default', 'sharing_image': None, 'list_image': None, 'birthday': False, 'editor_version': 2}
             doc.update(slug=stem + '-' + key, published=False)
             doc.setdefault('highlight', True)
@@ -982,7 +983,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict): raise Problem('Use a JSON object for this request.')
             if url.path == '/api/save': return self.json(self.app.save(data['path'], data['document'], data['etag']))
             if url.path == '/api/recovery': return self.json(self.app.recover(data['path'], data.get('document'), data.get('etag'), data.get('discard', False), data.get('client', 'legacy')))
-            if url.path == '/api/create': return self.json(self.app.create(data.get('title', ''), data.get('date'), data.get('document')))
+            if url.path == '/api/create': return self.json(self.app.create(data.get('title', ''), data.get('date'), data.get('document'), data.get('language', 'en')))
             if url.path == '/api/discard': return self.json(self.app.discard(data['path'],data['etag'],data['revision'],data.get('design_etags')))
             if url.path == '/api/trash/empty': return self.json(self.app.empty_trash(data.get('ids')))
             if url.path == '/api/backups/open':

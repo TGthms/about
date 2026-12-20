@@ -1,6 +1,7 @@
 export const maxCursor = Number.MAX_SAFE_INTEGER;
 const pageSize = 20;
-const fields = "id, note, name, body, posted_at";
+// Public submission keys contain exactly 32 hexadecimal characters.
+const fields = "id, note, name, body, posted_at, submission LIKE 'owner:%' AS author";
 
 export function cursor(value) {
   if (value === null) return maxCursor;
