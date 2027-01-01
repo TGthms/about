@@ -160,7 +160,10 @@ test('reduced-motion countdown remains accurate after background throttling and 
   h.document.hidden=false;h.advance(new Date(2026,11,31,23,59,58));
   assert.equal(h.nodes['season-minutes'].textContent,'00');assert.equal(h.nodes['season-seconds'].textContent,'02');
   h.advance(new Date(2027,0,1));
-  assert.equal(h.nodes['season-countdown'].hidden,false);
+  assert.equal(h.nodes['season-countdown'].hidden,true);
+  assert.equal(h.document.documentElement.hasAttribute('data-midnight'),true);
+  h.fireTimer(30000);
+  assert.equal(h.document.documentElement.hasAttribute('data-midnight'),false);
   assert.equal(h.nodes['season-stage'].open,false);assert.equal(h.locks,0);
   assert.notEqual(h.document.activeElement,h.nodes['hero-name']);
   assert.equal(h.nodes['hero-name'].getAttribute('tabindex'),null);
@@ -223,6 +226,54 @@ test('standard, in-page, and immersive countdowns change exactly at 60 and 10 se
   h.advance(new Date(2026,11,31,23,59,52));assert.equal(h.nodes['season-stage'].open,false);
   const html=fs.readFileSync('public/index.html','utf8');
   assert.ok(!html.includes('season-dismiss'));assert.ok(!html.includes('season-stage-return'));
+});
+
+test('midnight replaces the dial with a localized year before returning to the hero',async()=>{
+  const h=harness(new Date(2026,11,31,23,59,52));
+  await h.loadContent();
+  const root=h.document.documentElement;
+  const stage=h.nodes['season-stage'];
+  assert.match(h.nodes.hero.querySelector('.hero__note').textContent,/2026/);
+  assert.equal(h.nodes['season-stage-number'].textContent,'8');
+  h.changeLanguage('zh');
+  h.advance(new Date(2027,0,1));
+  await h.loadFireworks();
+  assert.equal(stage.classList.contains('is-midnight'),true);
+  assert.equal(h.nodes['season-stage-timer'].hidden,true);
+  assert.equal(h.nodes['season-stage-status'].textContent,'新年快乐 2027');
+  assert.equal(h.locks,1);
+  assert.equal(h.plays,1);
+  h.fireTimer(2400);
+  assert.equal(stage.classList.contains('is-leaving'),true);
+  h.fireTimer(700);
+  assert.equal(stage.open,false);
+  assert.equal(h.locks,0);
+  assert.equal(root.hasAttribute('data-midnight'),true);
+  h.fireTimer(30000);
+  assert.equal(root.hasAttribute('data-midnight'),false);
+  assert.equal(h.stops,1);
+});
+
+test('dismissal during the greeting releases the page even with fireworks still loading',async()=>{
+  const h=harness(new Date(2026,11,31,23,59,55));
+  await h.loadContent();
+  h.advance(new Date(2027,0,1));
+  h.events.keydown({key:'Escape',preventDefault(){}});
+  await h.loadFireworks();
+  assert.equal(h.plays,0);
+  assert.equal(h.locks,0);
+  assert.equal(h.nodes['season-stage'].open,false);
+  assert.equal(h.document.documentElement.hasAttribute('data-midnight'),false);
+});
+
+test('enabling reduced motion mid-countdown immediately restores the inline clock',async()=>{
+  const h=harness(new Date(2026,11,31,23,59,55));
+  await h.loadContent();
+  h.motion.matches=true;
+  h.events['motion:change']();
+  assert.equal(h.nodes['season-stage'].open,false);
+  assert.equal(h.nodes['season-countdown'].hidden,false);
+  assert.equal(h.locks,0);
 });
 
 test('the final ten seconds wait for other dialogs and release scroll and focus resources on departure',async()=>{

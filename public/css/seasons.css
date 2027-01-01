@@ -43,15 +43,38 @@ html[data-occasion]:not([data-new-year-phase="countdown"]) .hero__backdrop::afte
     linear-gradient(to bottom, rgb(20 23 25 / 55%), transparent 28%),
     linear-gradient(90deg, rgb(20 23 25 / 92%), rgb(20 23 25 / 80%) 36%, rgb(20 23 25 / 62%) 60%, rgb(20 23 25 / 10%));
 }
+/* Leave the photograph open until the midnight celebration is over. */
+html[data-new-year-phase] {
+  --year-gold: #81501d;
+  --year-scrim: 251 249 244;
+}
+html[data-new-year-phase][data-theme="dark"] {
+  --year-gold: #f2cf92;
+  --year-scrim: 9 19 31;
+}
+html[data-new-year-phase="countdown"] .home-page .hero__index,
+html[data-midnight] .home-page .hero__index { display: none; }
+html[data-new-year-phase] .hero__occasion { color: var(--year-gold); }
+html[data-new-year-phase] .hero__note { text-wrap: balance; }
+html[data-new-year-phase="countdown"] .home-page .hero__backdrop::before,
+html[data-new-year-phase="countdown"][data-theme="dark"] .home-page .hero__backdrop::after {
+  background:
+    linear-gradient(to bottom, rgb(var(--year-scrim) / 54%), transparent 26%),
+    radial-gradient(ellipse 90% 82% at 0% 85%, rgb(var(--year-scrim) / 93%), transparent 94%),
+    linear-gradient(to top, rgb(var(--year-scrim) / 58%), transparent 80%);
+}
+html[data-new-year-phase="greeting"]:not([data-lightweight]) .home-page .hero__occasion {
+  font: 400 clamp(1.5rem, 3.5vw, 2.5rem)/1.2 var(--font-display);
+  letter-spacing: -.025em;
+  margin-bottom: 16px;
+}
 .seasonal-countdown {
   width: fit-content;
-  max-height: 150px;
   margin-top: 24px;
   color: var(--ink);
-  transition: max-height 600ms cubic-bezier(.22, 1, .36, 1), margin-top 600ms cubic-bezier(.22, 1, .36, 1), opacity 350ms ease;
+  font-variant-numeric: tabular-nums;
 }
-.seasonal-countdown.is-finished { max-height: 0; margin-top: 0; opacity: 0; overflow: hidden; }
-.seasonal-countdown__label { font: .75rem/1.5 var(--font); color: var(--mute); margin-bottom: 4px; }
+.seasonal-countdown__label { font: 500 .875rem/1.5 var(--font); color: var(--year-gold); margin-bottom: 4px; }
 .seasonal-countdown__digits {
   display: flex;
   align-items: center;
@@ -62,30 +85,32 @@ html[data-occasion]:not([data-new-year-phase="countdown"]) .hero__backdrop::afte
 }
 .seasonal-countdown__digits number-flow { --number-flow-mask-height: .12em; --number-flow-mask-width: 0em; }
 .seasonal-countdown__minute { display: none; }
-.seasonal-countdown.is-expanded { width: min(100%, 240px); max-height: 160px; padding-bottom: 16px; }
-.seasonal-countdown.is-expanded .seasonal-countdown__label { margin-bottom: 4px; }
+.seasonal-countdown.is-expanded { width: min(100%, 240px); padding-bottom: 4px; }
 .seasonal-countdown.is-expanded .seasonal-countdown__digits { display: none; }
 .seasonal-countdown.is-expanded .seasonal-countdown__minute { position: relative; display: flex; align-items: baseline; gap: 12px; padding-bottom: 14px; font: 400 clamp(4rem, 10vw, 5.5rem)/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.06em; }
-.seasonal-countdown.is-expanded.is-finished { max-height: 0; padding-bottom: 0; }
 .seasonal-countdown__minute number-flow { --number-flow-mask-height: .12em; --number-flow-mask-width: 0em; }
-.seasonal-countdown__unit { color: var(--mute); font: .8rem/1.5 var(--font); letter-spacing: 0; }
+.seasonal-countdown__unit { color: inherit; font: .8rem/1.5 var(--font); letter-spacing: 0; }
 .seasonal-countdown__minute::before, .seasonal-countdown__minute::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 1px; }
 .seasonal-countdown__minute::before { width: 100%; background: var(--rule); }
-.seasonal-countdown__minute::after { width: 100%; background: var(--accent-text); transform: scaleX(calc(var(--remaining, 60) / 60)); transform-origin: left; transition: transform 1s linear; }
+.seasonal-countdown__minute::after { width: 100%; background: var(--year-gold); transform: scaleX(calc(var(--remaining, 60) / 60)); transform-origin: left; transition: transform 1s linear; }
 .seasonal-countdown__colon { opacity: .45; padding-inline: .08em; transform: translateY(-.06em); }
 .seasonal-countdown.is-floating {
   position: fixed;
+  width: auto;
   z-index: 90;
+  pointer-events: none;
   right: max(20px, env(safe-area-inset-right));
   bottom: max(20px, env(safe-area-inset-bottom));
   margin: 0;
-  padding: 12px 18px;
+  padding: 8px 14px;
   border: 1px solid var(--rule);
   border-radius: 16px;
   background: var(--bg);
   box-shadow: 0 5px 24px rgb(0 0 0 / 8%);
 }
-.seasonal-countdown.is-floating .seasonal-countdown__digits { font-size: 2rem; }
+.seasonal-countdown.is-floating .seasonal-countdown__digits { display: flex; font-size: 1.375rem; color: var(--year-gold); }
+.seasonal-countdown.is-floating .seasonal-countdown__minute,
+.seasonal-countdown.is-floating .seasonal-countdown__label { display: none; }
 .seasonal-fireworks { position: fixed; inset: 0; z-index: 95; pointer-events: none; contain: strict; transition: opacity 600ms ease; }
 .seasonal-fireworks.is-ending { opacity: 0; }
 .seasonal-fireworks canvas { display: block; }
@@ -100,28 +125,99 @@ html[data-occasion]:not([data-new-year-phase="countdown"]) .hero__backdrop::afte
   margin: 0;
   padding: max(16px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
   border: 0;
-  color: #f1f3f4;
-  background: radial-gradient(ellipse at 50% 35%, #233442, #10171e 75%);
+  color: var(--ink);
+  background: transparent;
   overflow: auto;
 }
-.season-stage:not([open]) { display: none; }
-.season-stage[open] { display: grid; place-items: center; animation: season-stage-in 600ms cubic-bezier(.22, 1, .36, 1) both; }
-.season-stage::backdrop { background: #10171e; animation: season-backdrop-in 600ms ease both; }
-.season-stage.is-leaving { animation: season-stage-out 600ms ease both; }
-.season-stage.is-leaving::backdrop { animation: season-stage-out 600ms ease both; }
-.season-stage__inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; width: 100%; }
-.season-stage__title { font: 400 clamp(1rem, 2.5vw, 1.25rem)/1.5 var(--font-display); max-width: 26em; text-wrap: balance; color: #d6dce1; }
-.season-stage__clock { position: relative; display: grid; place-items: center; width: min(68vw, 48dvh, 360px); aspect-ratio: 1; font: 400 clamp(5rem, 24vmin, 12rem)/1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.06em; }
+.season-stage:not([open]), .season-stage__clock[hidden] { display: none; }
+.season-stage[open] { display: grid; place-items: center; }
+.season-stage::backdrop { background: var(--bg, #10171e); animation: season-backdrop-in 500ms ease both; }
+.season-stage::before, .season-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgb(var(--year-scrim) / 89%), rgb(var(--year-scrim) / 54%)),
+    linear-gradient(to top, rgb(var(--year-scrim) / 65%), transparent 65%),
+    var(--bridge) center 82% / cover no-repeat;
+  transition: opacity 700ms ease;
+}
+.season-stage::after {
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at center, rgb(var(--year-scrim) / 88%) 5%, rgb(var(--year-scrim) / 22%) 90%),
+    var(--midnight) var(--midnight-position, 75%) center / cover no-repeat;
+}
+.season-stage.is-midnight::after { opacity: 1; }
+.season-stage .seasonal-fireworks {
+  z-index: 1;
+  mask-image: radial-gradient(ellipse, rgb(0 0 0 / 12%) 15%, black 65%);
+}
+.season-stage .stage-dismiss {
+  display: grid;
+  place-items: center;
+  right: max(16px, env(safe-area-inset-right));
+  color: inherit;
+  background: rgb(var(--year-scrim) / 52%);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.season-stage__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 3vh, 32px);
+  text-align: center;
+  width: 100%;
+}
+.season-stage[open] .season-stage__inner { animation: season-stage-in 500ms ease-out both; }
+.season-stage__title { font: 400 clamp(1.15rem, 2.5vw, 1.65rem)/1.4 var(--font-display); text-wrap: balance; }
+.season-stage__clock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(70vw, 50vh, 380px);
+  width: min(70vw, 50dvh, 380px);
+  aspect-ratio: 1;
+  font: 400 min(30vw, 21vh, 10rem)/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+}
 .season-stage__clock number-flow { --number-flow-mask-height: .12em; --number-flow-mask-width: 0em; }
-.season-stage__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 1; }
-.season-stage__track { stroke: rgb(241 243 244 / 12%); }
-.season-stage__progress { stroke: #e1c99a; stroke-dasharray: 60; stroke-dashoffset: calc(60 - var(--remaining, 60)); transition: stroke-dashoffset 1s linear; }
-.season-stage__year { font: 400 1rem/1.5 var(--font); color: #e1c99a; letter-spacing: .2em; }
-html[data-theme="light"] .season-stage { color: var(--ink); background: radial-gradient(ellipse at 50% 35%, #fff, #edf1f4 75%); }
-html[data-theme="light"] .season-stage::backdrop { background: var(--bg); }
-html[data-theme="light"] .season-stage__title { color: var(--mute); }
-html[data-theme="light"] .season-stage__year, html[data-theme="light"] .season-stage__progress { color: var(--accent-text); stroke: var(--accent-text); }
-html[data-theme="light"] .season-stage__track { stroke: var(--rule); }
+.season-stage__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: var(--year-gold); }
+.season-stage__ticks { stroke-width: 3; stroke-dasharray: .001 .999; stroke-linecap: round; }
+.season-stage__track { opacity: .22; }
+.season-stage__progress {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 10;
+  animation: season-sweep 10s linear var(--elapsed) both;
+}
+.season-stage__year { font: 500 1.125rem/1.4 var(--font); color: var(--year-gold); letter-spacing: .2em; padding-left: .2em; }
+.is-midnight .season-stage__year {
+  order: -1;
+  padding: 0;
+  font: 400 min(32vw, 35vh, 13rem)/1 var(--font-display);
+  letter-spacing: -.055em;
+  animation: season-year-in 900ms var(--ease-out) both;
+}
+.is-midnight .season-stage__title {
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  animation: season-stage-in 650ms 140ms ease-out both;
+}
+.season-stage.is-leaving::before, .season-stage.is-leaving::after,
+.season-stage.is-leaving .stage-dismiss { opacity: 0; }
+.season-stage.is-leaving .season-stage__inner,
+.season-stage.is-leaving::backdrop { animation: season-stage-out 700ms ease both; }
+@keyframes season-sweep { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 10; } }
+@keyframes season-year-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-new-year-phase="greeting"]:not([data-midnight], [data-lightweight]) .hero__index {
+    animation: season-stage-in 460ms 200ms ease-out both;
+  }
+}
 .home-page .hero__backdrop .seasonal-year-photo { opacity: 0; transform: scale(1.025); transition: opacity 1200ms ease, transform 1800ms cubic-bezier(.22, 1, .36, 1); object-position: 75% center; }
 .home-page .hero__backdrop .seasonal-year-photo.is-active { opacity: 1; transform: scale(1); }
 @keyframes season-stage-in { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: scale(1); } }
@@ -129,6 +225,7 @@ html[data-theme="light"] .season-stage__track { stroke: var(--rule); }
 @keyframes season-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 .seasonal-countdown[hidden], .seasonal-reference[hidden], .seasonal-credits[hidden], .seasonal-verse[hidden], .hero__occasion[hidden], .hero__note[hidden] { display: none; }
 @media (max-width: 1024px) {
+  .season-stage { --midnight-position: 83%; }
   html[data-new-year-phase="greeting"] .home-page .hero__photo { --hero-photo-position: 83% center; }
   .home-page .hero__backdrop .seasonal-year-photo { object-position: 83% center; }
   html[data-occasion="easter"] .home-page .hero__photo { --hero-photo-position: 88% center; }
@@ -151,7 +248,7 @@ html[data-theme="light"] .season-stage__track { stroke: var(--rule); }
   .seasonal-countdown { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .seasonal-countdown { transition: none; }
+  .season-stage *, .season-stage::before, .season-stage::after { transition: none; animation: none !important; }
   .season-stage[open], .season-stage.is-leaving, .season-stage::backdrop, .season-stage.is-leaving::backdrop { animation: none; }
   .season-stage__progress, .home-page .hero__backdrop .seasonal-year-photo { transition: none; transform: none; }
   .seasonal-countdown__minute::after { transition: none; }

@@ -46,7 +46,7 @@
   <script src="js/season-calendar.js?v=5775c00de5c2"></script>
   <link rel="stylesheet" href="css/styles.css?v=f558a23c4659" />
   <link rel="stylesheet" href="css/home.css?v=bf3d4150fcbb" />
-  <link rel="stylesheet" href="css/seasons.css?v=54885eea6829" />
+  <link rel="stylesheet" href="css/seasons.css?v=70d06cea2caf" />
 
   <link rel="stylesheet" href="css/compact.css?v=9b5ef4c93f4f" />
 
@@ -1208,17 +1208,23 @@
   <script src="js/notes-carousel.js?v=b81fc06c76d1"></script>
   <script src="js/birthday.js?v=e7db08027961" data-balloons-src="js/vendor/balloons.js?v=786d5e95e0f9"></script>
   <dialog class="season-stage" id="season-stage" aria-labelledby="season-stage-title" tabindex="-1">
-    <button class="stage-dismiss" type="button" data-i18n-aria="dismiss" aria-label="Close">×</button>
+    <button class="stage-dismiss" type="button" data-i18n-aria="dismiss" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+    </button>
     <div class="season-stage__inner">
       <p class="season-stage__title" id="season-stage-title"></p>
       <div class="season-stage__clock" role="timer" aria-live="off" id="season-stage-timer">
-        <svg class="season-stage__ring" viewBox="0 0 320 320" aria-hidden="true"><circle class="season-stage__track" cx="160" cy="160" r="145" /><circle class="season-stage__progress" cx="160" cy="160" r="145" pathLength="60" /></svg>
-        <span id="season-stage-number" aria-hidden="true">60</span>
+        <svg class="season-stage__ring" viewBox="0 0 320 320" aria-hidden="true">
+          <circle class="season-stage__ticks" cx="160" cy="160" r="155" pathLength="10" />
+          <circle class="season-stage__track" cx="160" cy="160" r="145" />
+          <circle class="season-stage__progress" cx="160" cy="160" r="145" pathLength="10" />
+        </svg>
+        <span id="season-stage-number" aria-hidden="true">10</span>
       </div>
       <p class="season-stage__year" id="season-stage-year" aria-hidden="true"></p>
       <p class="visually-hidden" id="season-stage-status" role="status" aria-live="polite"></p>
     </div>
   </dialog>
-  <script src="js/seasons.js?v=a57866e3d90f" data-content-src="js/season-content.js?v=f9f8d703332f" data-number-flow-src="js/vendor/number-flow.mjs?v=6fe2b490b372" data-fireworks-src="js/vendor/fireworks.js?v=dae8c6b54658"></script>
+  <script src="js/seasons.js?v=bda493e51bde" data-content-src="js/season-content.js?v=ced31205acce" data-number-flow-src="js/vendor/number-flow.mjs?v=6fe2b490b372" data-fireworks-src="js/vendor/fireworks.js?v=dae8c6b54658"></script>
 </body>
 </html>

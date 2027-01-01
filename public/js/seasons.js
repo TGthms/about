@@ -14,6 +14,7 @@
   var verseText = document.getElementById("season-verse-text");
   var credits = document.getElementById("season-credits");
   var clock = document.getElementById("season-countdown");
+  var clockHome = clock.parentElement;
   var until = document.getElementById("season-until");
   var minutes = document.getElementById("season-minutes");
   var seconds = document.getElementById("season-seconds");
@@ -32,7 +33,8 @@
   var played = null, dismissed = null, last = "", current = calendar.current();
   var witnessed = calendar.preview === "fireworks" ? current.target : null;
   var suspended = false, stageSkipped = null, stageLocked = false, stageOpener = null;
-  var compactClosing = 0, stageCloseTimer = 0, stageLeaving = false;
+  var stageCloseTimer = 0, stageCelebrating = false;
+  var greetingHold = 2400;
   var yearPhoto = null, yearPhotoReady = false, yearPhotoFailed = false, photoFinishTimer = 0;
   var nightTimer = 0, nightUntil = 0, nightVisitStarted = false;
 
@@ -55,7 +57,12 @@
   }
 
   function floatClock() {
-    clock.classList.toggle("is-floating", offscreen && !clock.hidden);
+    if (lightweight) return;
+    var floating = offscreen && !clock.hidden;
+    if (clock.classList.contains("is-floating") === floating) return;
+    // The hero has its own stacking context. Later sections would cover the digits.
+    clock.classList.toggle("is-floating", floating);
+    (floating ? document.body : clockHome).appendChild(clock);
   }
 
   function setNumbers(total) {
@@ -72,24 +79,23 @@
     if (clock.classList.contains("is-expanded")) {
       if (typeof inlineNumber.update === "function") {
         if (inlineNumber.value !== total) inlineNumber.update(total);
-      } else inlineNumber.textContent = String(total).padStart(2, "0");
-      clock.style.setProperty("--remaining", total);
+      } else inlineNumber.textContent = String(total);
+      if (text) inlineUnit.textContent = total === 1 && text.second ? text.second : text.seconds;
+      clock.style.setProperty("--remaining", Math.max(0, total - 1));
     }
-    if (stage.open) {
-      var remaining = Math.min(60, total);
+    if (stage.open && !stageCelebrating) {
       if (typeof stageNumber.update === "function") {
-        if (stageNumber.value !== remaining) stageNumber.update(remaining);
-      } else stageNumber.textContent = String(remaining).padStart(2, "0");
-      stage.style.setProperty("--remaining", Math.min(60, remaining * 6));
-      stageClock.setAttribute("aria-label", (text ? text.timer : "Time until the new year") + ": " + remaining + " " + (text ? text.seconds : "seconds"));
-      if (text && (remaining === 10 || remaining === 0)) stageStatus.textContent = remaining ? stageClock.getAttribute("aria-label") : text["new-year"][0];
+        if (stageNumber.value !== total) stageNumber.update(total);
+      } else stageNumber.textContent = String(total);
+      stageClock.setAttribute("aria-label", clock.getAttribute("aria-label"));
+      if (!stageStatus.textContent) stageStatus.textContent = stageClock.getAttribute("aria-label");
     }
   }
 
   function numberFlow(old, max) {
     var flow = document.createElement("number-flow");
     flow.id = old.id;
-    flow.format = { minimumIntegerDigits: 2, useGrouping: false };
+    flow.format = { minimumIntegerDigits: old === minutes || old === seconds ? 2 : 1, useGrouping: false };
     flow.locales = "en-US";
     flow.trend = -1;
     flow.digits = { 1: { max: max } };
@@ -112,7 +118,7 @@
         flows = true;
       }
       if (clock.classList.contains("is-expanded") && typeof inlineNumber.update !== "function") inlineNumber = numberFlow(inlineNumber, 6);
-      if (stage.open && typeof stageNumber.update !== "function") stageNumber = numberFlow(stageNumber, 6);
+      if (stage.open && !stageCelebrating && typeof stageNumber.update !== "function") stageNumber = numberFlow(stageNumber, 1);
       return;
     }
     if (flowLoading) return;
@@ -128,8 +134,10 @@
     var occasion = current.occasion;
     var entry = text[current.phase === "countdown" ? "countdown" : occasion];
     label.hidden = !entry;
-    if (entry) { label.textContent = entry[0]; note.textContent = entry[1]; }
-    else if (typeof TRANSLATIONS !== "undefined") {
+    if (entry) {
+      label.textContent = entry[0];
+      note.textContent = entry[1].replace("{year}", current.year - 1);
+    } else if (typeof TRANSLATIONS !== "undefined") {
       var language = root.getAttribute("data-language") || "en";
       note.textContent = (TRANSLATIONS[language] || TRANSLATIONS.en).hero.note;
     }
@@ -146,7 +154,7 @@
       credits.querySelector("p").textContent = text.copyright;
     }
     until.textContent = text.until.replace("{year}", current.year);
-    inlineUnit.textContent = text.seconds;
+    inlineUnit.textContent = current.target - Date.now() <= 1000 && text.second ? text.second : text.seconds;
     stageTitle.textContent = current.phase === "greeting" ? text["new-year"][0] : text.countdown[0];
     stageYear.textContent = String(current.year || "");
   }
@@ -167,6 +175,18 @@
     window.clearTimeout(nightTimer);
     nightTimer = 0;
     nightUntil = 0;
+    if (root.hasAttribute("data-midnight")) {
+      // The links occupy one row on desktop and three on phones.
+      var intro = hero.querySelector(".hero__intro");
+      var easeBack = !lightweight && !document.hidden && !motion.matches && intro.animate;
+      var top = easeBack && intro.getBoundingClientRect().top;
+      root.removeAttribute("data-midnight");
+      if (easeBack) {
+        var offset = top - intro.getBoundingClientRect().top;
+        intro.animate([{ transform: "translateY(" + offset + "px)" }, { transform: "none" }],
+          { duration: 580, easing: "cubic-bezier(.22,1,.36,1)" });
+      }
+    }
     root.removeAttribute("data-celebration-theme");
     if (typeof applyTheme === "function") applyTheme(resolveTheme());
   }
@@ -198,12 +218,13 @@
         layer = document.createElement("div");
         layer.className = "seasonal-fireworks";
         layer.setAttribute("aria-hidden", "true");
-        document.body.appendChild(layer);
+        // A modal lives in the top layer. Keep the same canvas through its exit.
+        (stage.open ? stage : document.body).appendChild(layer);
         effect = new window.Fireworks.Fireworks(layer, {
           autoresize: true, opacity: 0.22, acceleration: 1.025, friction: 0.97,
-          gravity: 1.3, particles: window.innerWidth < 600 ? 32 : 48,
-          traceLength: 3, traceSpeed: 7, explosion: 5, intensity: 22, flickering: 0,
-          hue: { min: 0, max: 360 }, rocketsPoint: { min: 15, max: 85 },
+          gravity: 1.3, particles: window.innerWidth < 600 ? 28 : 42,
+          traceLength: 3, traceSpeed: 7, explosion: 5, intensity: 16, flickering: 0,
+          hue: { min: 19, max: 48 }, rocketsPoint: { min: 15, max: 85 },
           brightness: { min: 65, max: 85 }, decay: { min: 0.018, max: 0.03 },
           mouse: { click: false, move: false, max: 1 }, sound: { enabled: false }
         });
@@ -222,8 +243,11 @@
   function closeStage(restoreFocus) {
     window.clearTimeout(stageCloseTimer);
     stageCloseTimer = 0;
-    stageLeaving = false;
+    stageCelebrating = false;
+    if (layer && layer.parentNode === stage) document.body.appendChild(layer);
+    stage.classList.remove("is-midnight");
     stage.classList.remove("is-leaving");
+    stageClock.hidden = false;
     if (stage.open) stage.close();
     if (stageLocked && typeof unlockPageScroll === "function") unlockPageScroll();
     stageLocked = false;
@@ -233,7 +257,10 @@
 
   function minimizeStage() {
     stageSkipped = current.target;
-    compactClosing = 0;
+    if (stageCelebrating) {
+      dismissed = current.target;
+      stopFireworks();
+    }
     closeStage(true);
     tick();
   }
@@ -246,26 +273,34 @@
     if (busy) return;
     stageOpener = document.activeElement;
     stageStatus.textContent = "";
-    if (typeof stageNumber.update !== "function") stageNumber.textContent = "10";
+    // Start the sweep partway around the dial for a late arrival or a resumed tab.
+    stage.style.setProperty("--elapsed", (current.target - Date.now() - 10000) + "ms");
+    stage.style.setProperty("--bridge", 'url("' + (photo.currentSrc || photo.src) + '")');
+    var midnightPhoto = new URL(calendar.photo("new-year", "greeting"), document.baseURI);
+    stage.style.setProperty("--midnight", 'url("' + midnightPhoto.href + '")');
     render();
     try {
       stage.showModal();
       if (typeof lockPageScroll === "function") { lockPageScroll(); stageLocked = true; }
-      compactClosing = Date.now();
       stage.focus({ preventScroll: true });
     } catch (_) { closeStage(false); }
   }
 
-  function finishStage() {
-    if (!stage.open || stageLeaving) return;
-    stageLeaving = true;
-    /* Preserve the visitor's place as the dialog fades away. */
-    if (stageLocked && typeof unlockPageScroll === "function") unlockPageScroll();
-    stageLocked = false;
-    stage.classList.add("is-leaving");
-    stageCloseTimer = window.setTimeout(function () {
+  function finishStage(now) {
+    var hold = current.target + greetingHold - now;
+    if (motion.matches || current.target !== witnessed || !(hold > 0)) {
       closeStage(false);
-    }, motion.matches ? 0 : 600);
+      return;
+    }
+    if (stageCelebrating) return;
+    stageCelebrating = true;
+    stageClock.hidden = true;
+    stage.classList.add("is-midnight");
+    stageStatus.textContent = pack()["new-year"][0] + " " + current.year;
+    stageCloseTimer = window.setTimeout(function () {
+      stage.classList.add("is-leaving");
+      stageCloseTimer = window.setTimeout(function () { closeStage(false); }, 700);
+    }, hold);
   }
 
   function clearYearPhoto() {
@@ -353,13 +388,18 @@
       witnessed = current.target;
       forceNight(Infinity);
       if (remaining <= 60) prepareYearPhoto();
+      if (stage.open && (remaining > 10 || motion.matches)) closeStage(true);
       if (remaining <= 10) openStage();
-    } else if (stage.open) finishStage();
+    } else if (stage.open) finishStage(now);
     if (occasion === "new-year" && current.phase === "greeting") {
       var arriving = !nightVisitStarted;
       nightVisitStarted = true;
-      if (witnessed === current.target && dismissed !== current.target && now < current.target + 30000) forceNight(current.target + 30000);
-      else if (arriving) forceNight(now + 5000);
+      var atMidnight = now < current.target + 30000;
+      if (atMidnight && arriving && dismissed !== current.target) root.setAttribute("data-midnight", "");
+      if (witnessed === current.target && dismissed !== current.target && atMidnight) {
+        forceNight(current.target + 30000);
+      } else if (arriving && witnessed !== current.target) forceNight(now + 5000);
+      else if (nightUntil === Infinity) releaseNight();
     }
     if (occasion !== "new-year" && nightUntil) releaseNight();
     var src = calendar.photo(occasion, current.phase);
@@ -373,16 +413,12 @@
       }
       if (occasion !== "new-year") clearYearPhoto();
     }
-    var zero = !compactClosing && witnessed === current.target && current.phase === "greeting" && now < current.target + 1400;
-    var settling = !compactClosing && witnessed === current.target && current.phase === "greeting" && now >= current.target + 1400 && now < current.target + 2100;
-    var folding = compactClosing && current.phase === "countdown" && now < compactClosing + 700;
-    clock.hidden = (current.phase !== "countdown" || (stage.open && !folding)) && !zero && !settling;
-    clock.classList.toggle("is-finished", Boolean(settling || folding));
-    clock.classList.toggle("is-expanded", current.phase === "countdown" && remaining <= 60 && (remaining > 10 || Boolean(folding)));
+    clock.hidden = current.phase !== "countdown" || stage.open;
+    clock.classList.toggle("is-expanded", !clock.hidden && remaining <= 60);
     floatClock();
     var signature = [occasion, current.phase, current.year, clock.hidden].join(":");
     if (last !== signature) { last = signature; render(); }
-    if (!clock.hidden || stage.open) {
+    if (current.phase === "countdown") {
       setNumbers(remaining);
       upgradeClock();
     }
@@ -390,8 +426,7 @@
       load("fireworks").catch(function () {});
     }
     celebrate();
-    var delay = current.phase === "countdown" ? Math.min(1000, (current.target - now) % 1000 || 1000) :
-      zero ? current.target + 1400 - now : settling ? current.target + 2100 - now : current.next - now;
+    var delay = current.phase === "countdown" ? (current.target - now) % 1000 || 1000 : current.next - now;
     if (Number.isFinite(delay)) timer = window.setTimeout(tick, Math.max(20, delay));
   }
 

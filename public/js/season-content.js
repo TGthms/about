@@ -28,7 +28,7 @@ var SEASON_CONTENT = {
     ],
     "countdown": [
       "A new year is almost here",
-      "A little moment to look back—and look forward."
+      "Thanks for spending the last few minutes of {year} with me."
     ],
     "until": "Until {year}",
     "timer": "Time until the new year",
@@ -52,6 +52,7 @@ var SEASON_CONTENT = {
         "url": "https://www.biblegateway.com/passage/?search=Isaiah%2053%3A5&version=NIV"
       }
     },
+    "second": "second",
     "seconds": "seconds"
   },
   "es": {
@@ -81,7 +82,7 @@ var SEASON_CONTENT = {
     ],
     "countdown": [
       "El nuevo año está por llegar",
-      "Un momento para recordar lo vivido y mirar hacia adelante."
+      "Gracias por acompañarme en los últimos minutos de {year}."
     ],
     "until": "Hasta {year}",
     "timer": "Tiempo hasta el nuevo año",
@@ -105,6 +106,7 @@ var SEASON_CONTENT = {
         "url": "https://ebible.org/spaRV1909/ISA53.htm#V5"
       }
     },
+    "second": "segundo",
     "seconds": "segundos"
   },
   "zh": {
@@ -134,7 +136,7 @@ var SEASON_CONTENT = {
     ],
     "countdown": [
       "新的一年，即将到来",
-      "留一刻回望过去，也期待未来。"
+      "谢谢你陪我一起度过 {year} 年的最后几分钟。"
     ],
     "until": "迎接 {year} 年",
     "timer": "新年倒计时",
@@ -187,7 +189,7 @@ var SEASON_CONTENT = {
     ],
     "countdown": [
       "新的一年，即將到來",
-      "留一刻回望過去，也期待未來。"
+      "謝謝你陪我一起度過 {year} 年的最後幾分鐘。"
     ],
     "until": "迎接 {year} 年",
     "timer": "新年倒數計時",
@@ -240,7 +242,7 @@ var SEASON_CONTENT = {
     ],
     "countdown": [
       "もうすぐ、新しい一年",
-      "これまでを振り返り、これからに思いを寄せるひととき。"
+      "{year}年の最後の数分を一緒に過ごしてくれて、ありがとう。"
     ],
     "until": "{year}年まで",
     "timer": "新年までのカウントダウン",
@@ -293,7 +295,7 @@ var SEASON_CONTENT = {
     ],
     "countdown": [
       "곧 새로운 한 해가 시작됩니다",
-      "지나온 시간을 돌아보고, 다가올 날들을 기대하는 잠깐의 시간."
+      "{year}년의 마지막 몇 분을 저와 함께해 주셔서 고마워요."
     ],
     "until": "{year}년까지",
     "timer": "새해 카운트다운",
